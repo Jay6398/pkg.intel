@@ -117,8 +117,8 @@ its own peak memory with `psutil` (`peak_wset` on Windows).
 **Rationale**: The other checks load the model too, so measuring in the same process would mix the
 numbers.
 
-**Limit to record**: a Linux host may use a different amount, so treat a result near 1,024 MB as a
-warning.
+**Limit to record**: a Linux host may use a different amount, so a peak of 900 MB or more
+passes with a warning.
 
 ## 10. Library versions
 

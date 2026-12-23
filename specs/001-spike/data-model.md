@@ -74,12 +74,12 @@ Schema `spike`, table `sample_package`:
 | Package data | No failures, no rate-limit answers, and no essential field missing in any of the 40 |
 | Search quality | At least 4 of 5 queries succeed |
 | Database | 40 rows are stored, and one search returns 5 ranked rows in under 1 second |
-| Memory | Peak is under 1,024 MB |
+| Memory | Peak is under 1,024 MB. A peak of 900 MB or more passes with a warning |
 | Overall | All four pass |
 
 ## Fallbacks shown on failure
 
-| Check | Fallback (from section 15 of the project document) |
+| Check | Fallback (based on section 15 of the project document, with the database one adapted for local Postgres) |
 |---|---|
 | Package data | Use deps.dev for the missing fields, or drop the field from v1 |
 | Search quality | Add the first README paragraph to the text, or try another model |

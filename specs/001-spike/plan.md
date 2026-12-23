@@ -91,8 +91,8 @@ spike/
 ├── cleanup.py           # previews or deletes the spike schema
 ├── run_all.py           # runs all checks and writes RESULTS.md
 ├── data/
-│   └── packages.json    # created by check 1
-├── RESULTS.md           # created by run_all
+│   └── packages.json    # created by check 1, not committed
+├── RESULTS.md           # created by run_all, committed
 └── tests/
     ├── samples/         # small saved responses from PyPI, npm and OSV
     └── test_*.py        # one per module

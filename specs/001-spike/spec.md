@@ -135,7 +135,7 @@ answer, and the results document contains the same information.
 1. **Given** all four checks pass, **When** the full run finishes, **Then** the summary shows four PASS
    lines and an overall PASS.
 2. **Given** any check fails, **When** the full run finishes, **Then** the other checks still run, the
-   overall result is FAIL, and the summary shows the fallback listed in the project document.
+   overall result is FAIL, and the summary shows a fallback based on the project document.
 3. **Given** a full run has finished, **When** the developer opens the results document, **Then** it
    shows the date, each result, the key measurements and any fallback needed.
 
@@ -170,7 +170,8 @@ answer, and the results document contains the same information.
   name, latest version, summary, direct dependencies and last release date are present for all 40
   packages. Other missing fields MUST be reported as warnings.
 - **FR-005**: The check MUST pause between requests and retry failed requests a limited number of times.
-- **FR-006**: The check MUST save the collected data so that other checks and the tests can reuse it.
+- **FR-006**: The check MUST save the collected data so that the other checks can reuse it. The saved
+  data contains maintainers' account names, so it MUST stay out of Git. Tests use small separate samples.
 
 **Search quality check**
 
@@ -189,7 +190,8 @@ answer, and the results document contains the same information.
   after it finishes, and MUST NOT change any other data.
 - **FR-013**: The check MUST give the same stored result when run more than once.
 - **FR-014**: The check MUST pass only if all 40 packages are stored and one similarity search returns
-  five ranked results in under one second.
+  five ranked results in under one second. The time covers only the search in the database, not
+  preparing the query text.
 - **FR-022**: A separate cleanup command MUST delete the `spike` area and nothing else. By default it
   MUST only show what would be deleted, and it MUST delete only when explicitly told to.
 
