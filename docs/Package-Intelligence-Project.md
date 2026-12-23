@@ -1,0 +1,644 @@
+# Package Intelligence: Semantic Search + Dependency Graph for PyPI and npm
+
+Project design document (v3). Built with Spec Kit, Python, PostgreSQL + pgvector. All tools and data sources are free.
+
+Changes in v2: on-demand fetching of packages that are not stored yet, a `package_usage` table in the same database, and a biweekly cleanup job that evicts rarely used packages.
+
+Changes in v3: a spike plan (milestone M0) to test the riskiest assumptions first, decisions on the open questions, and safety nets (sections 15 to 17).
+
+---
+
+## 1. Idea in one paragraph
+
+Developers pick libraries by guesswork: a quick search, a glance at stars, and hope. This app lets them **search packages by meaning** ("a lightweight alternative to pandas", "Python equivalent of express") and then **see the risk behind a package**: how deep its dependency tree goes, how many maintainers it has, how stale it is, which known vulnerabilities affect it, and what else breaks if it is compromised. It covers both **PyPI (Python)** and **npm (JavaScript)** in one place.
+
+## 2. Goals and non-goals
+
+**Goals**
+
+- Semantic search across PyPI and npm, including cross-ecosystem queries.
+- A clear, explainable risk score per package.
+- A dependency graph view with "blast radius" (who is affected if this package has a problem).
+- Packages that are not stored yet can be added on demand.
+- The database behaves like a cache: popular and recently used packages stay, unused ones are removed to make room.
+- Runs at zero cost, deployable to production on free tiers.
+- Beginner-friendly Python: simple, readable, well-commented code.
+
+**Non-goals (v1)**
+
+- Not a full vulnerability scanner for a user's own project.
+- No user accounts or saved lists.
+- No ecosystems beyond PyPI and npm.
+- No live external calls during normal search. Search reads only the database. The one exception is the controlled, rate-limited on-demand add for an exact package name that is not stored yet.
+
+## 3. Scope
+
+- **Top ~1,500 packages per ecosystem** (about 3,000 total), ranked by downloads and dependents. These are the "curated" packages.
+- Extra packages enter through the **on-demand add** and are tagged `source = on_demand`.
+- Dependencies stored as **direct edges only**. Transitive dependencies are computed on demand, to a depth limit of about 3 levels.
+- Package list lives in `packages.csv`, regenerated monthly.
+- Database size is kept under control by a biweekly usage-based cleanup (see section 10).
+
+## 4. Core features
+
+| # | Feature | Description |
+|---|---------|-------------|
+| 1 | Semantic search | Type a natural-language query, get similar packages from either ecosystem. |
+| 2 | Filters | Ecosystem, maximum size, maximum dependency count, minimum freshness. |
+| 3 | Package page | Summary, size, versions, maintainers, vulnerabilities, risk score with explanation. |
+| 4 | Dependency graph | Interactive graph of a package's dependencies (depth-limited). |
+| 5 | Blast radius | Which packages in the dataset depend on this one, directly or indirectly. |
+| 6 | Alternatives | "Similar but lighter / safer" suggestions using vector similarity plus risk and size. |
+| 7 | Data freshness | UI shows when data was last updated. |
+| 8 | On-demand add | Look up an exact package name that is not stored, and it is fetched, embedded and stored. |
+| 9 | Usage tracking | Page views and lookups are counted per package. |
+| 10 | Auto cleanup | Rarely used on-demand packages are removed when the database is nearly full. |
+| 11 | Dark and light themes | Dark is the default. A toggle in the header switches to light and the choice is remembered. |
+| 12 | Custom look | Gen Z dark neon design ("Acid Night") with glowing risk rings. Full rules are in `docs/design.md`. |
+
+> **Design:** the visual design, colours, fonts, logo files and the light/dark theme rules are in `docs/design.md`. Mockups are in `docs/design/` and brand files are in `assets/brand/`.
+
+## 5. Tech stack (all free)
+
+| Layer | Choice |
+|-------|--------|
+| Language | Python 3.11+ |
+| Backend API | FastAPI (with BackgroundTasks for on-demand adds) |
+| Database | PostgreSQL with pgvector (Supabase or Neon free tier) |
+| ORM and migrations | SQLAlchemy, Alembic |
+| Embeddings | sentence-transformers (`all-MiniLM-L6-v2`, runs locally) |
+| Graph analysis | networkx |
+| UI | Streamlit, pyvis for graph display |
+| Scheduling | GitHub Actions (cron) |
+| Hosting | Streamlit Community Cloud (UI), Render or Railway (API) |
+| Errors and logs | Sentry free tier (optional) |
+
+## 6. Data sources
+
+| Source | Used for | Cost |
+|--------|----------|------|
+| PyPI JSON API | Python package metadata and dependencies | Free, no key |
+| npm registry API | JS package metadata and dependencies | Free, no key |
+| npm downloads API | npm download counts | Free, no key |
+| deps.dev API | Dependency data, both ecosystems | Free, no key |
+| OSV.dev API | Vulnerabilities (batch endpoint) | Free, no key |
+| GitHub API | Maintainers, last commit | Free with token |
+| Top PyPI Packages (hugovk) | Ranked list of popular Python packages | Free |
+| ecosyste.ms / npm-high-impact | Ranked lists of popular npm packages | Free |
+
+Confirm each endpoint's current format and limits in its docs before launch.
+
+---
+
+## 7. Architecture
+
+```mermaid
+flowchart TB
+    subgraph Sources["Public data sources"]
+        PYPI["PyPI API"]
+        NPM["npm registry"]
+        DEPS["deps.dev"]
+        OSV["OSV.dev"]
+        GH["GitHub API"]
+    end
+
+    subgraph Jobs["Scheduled jobs - GitHub Actions"]
+        LIST["build_package_list.py<br/>monthly"]
+        ING["ingest.py<br/>weekly"]
+        VULN["vulnerability refresh<br/>daily"]
+        CLEAN["cleanup job<br/>biweekly"]
+    end
+
+    subgraph DB["PostgreSQL + pgvector"]
+        T1[("package<br/>metadata + embedding")]
+        T2[("package_dependency")]
+        T3[("vulnerability")]
+        T4[("maintainer")]
+        T5[("ingest_run")]
+        T6[("package_usage")]
+        T7[("fetch_job")]
+        T8[("cleanup_run")]
+    end
+
+    subgraph API["FastAPI backend"]
+        SEARCH["Search service<br/>embed query, find similar"]
+        GRAPH["Graph service<br/>risk, depth, blast radius"]
+        ADD["On-demand add<br/>background task"]
+    end
+
+    UI["Streamlit UI<br/>search, cards, pyvis graph"]
+    USER(["Developer"])
+
+    PYPI --> LIST
+    NPM --> LIST
+    LIST --> ING
+    PYPI --> ING
+    NPM --> ING
+    DEPS --> ING
+    GH --> ING
+    OSV --> VULN
+
+    ING --> T1
+    ING --> T2
+    ING --> T4
+    ING --> T5
+    VULN --> T3
+
+    T1 --> SEARCH
+    T2 --> GRAPH
+    T3 --> GRAPH
+    T4 --> GRAPH
+    SEARCH --> UI
+    GRAPH --> UI
+    USER --> UI
+
+    UI -->|"exact name not found"| ADD
+    ADD --> PYPI
+    ADD --> NPM
+    ADD --> OSV
+    ADD --> T1
+    ADD --> T2
+    ADD --> T3
+    ADD --> T7
+
+    UI -->|"page views"| T6
+    CLEAN --> T6
+    CLEAN -->|"delete least used"| T1
+    CLEAN --> T8
+```
+
+**Key design rules**
+
+1. Normal search reads only from the database. The only live external calls are the on-demand add: exact name only, validated, rate-limited, and run in the background.
+2. Ingestion is idempotent: it uses upserts, skips unchanged packages, and embeds only new or changed ones.
+3. The cleanup job only evicts packages with low usage. Curated packages, recently added packages, pinned packages, and packages that other stored packages depend on are protected by default.
+4. Dependency edges stay within one ecosystem. Cross-ecosystem links come only from embedding similarity.
+5. Usage counts live in their own table (`package_usage`), in the same database, so cleanup can join it with `package` in one query.
+
+---
+
+## 8. Data model (ER diagram)
+
+```mermaid
+erDiagram
+    PACKAGE ||--o{ PACKAGE_DEPENDENCY : "depends on"
+    PACKAGE ||--o{ PACKAGE_DEPENDENCY : "is required by"
+    PACKAGE ||--o{ VULNERABILITY : "has"
+    PACKAGE ||--o{ PACKAGE_MAINTAINER : "maintained by"
+    MAINTAINER ||--o{ PACKAGE_MAINTAINER : "maintains"
+    PACKAGE ||--o| PACKAGE_USAGE : "tracked by"
+    PACKAGE |o--o{ FETCH_JOB : "created by"
+
+    PACKAGE {
+        int id PK
+        string ecosystem "pypi or npm"
+        string name "unique with ecosystem"
+        string latest_version
+        string summary
+        vector embedding "384 dimensions"
+        float size_mb
+        int direct_dependency_count
+        int dependents_count
+        int weekly_downloads
+        date last_release
+        bool is_deprecated
+        bool is_active
+        bool is_stub "name only, not fetched yet"
+        string source "curated or on_demand"
+        bool is_pinned "never evict"
+        datetime added_at
+        float risk_score "0 to 100"
+        datetime updated_at
+    }
+
+    PACKAGE_DEPENDENCY {
+        int id PK
+        int package_id FK "the dependent"
+        int depends_on_id FK "the dependency"
+        string version_range
+        bool is_dev_only
+    }
+
+    VULNERABILITY {
+        int id PK
+        int package_id FK
+        string osv_id "unique"
+        string severity "low to critical"
+        string affected_versions
+        string fixed_version
+        date published
+    }
+
+    MAINTAINER {
+        int id PK
+        string username
+        string source "pypi, npm or github"
+    }
+
+    PACKAGE_MAINTAINER {
+        int package_id FK
+        int maintainer_id FK
+    }
+
+    PACKAGE_USAGE {
+        int package_id PK "also FK"
+        int view_count
+        int search_hit_count
+        datetime last_accessed_at
+        datetime first_added_at
+    }
+
+    FETCH_JOB {
+        int id PK
+        string ecosystem
+        string name
+        int package_id FK "set when done"
+        string status "pending, done or failed"
+        string error_message
+        string requested_by "hashed IP or session"
+        datetime requested_at
+        datetime finished_at
+    }
+
+    INGEST_RUN {
+        int id PK
+        string job_name
+        datetime started_at
+        datetime finished_at
+        int packages_updated
+        int new_vulnerabilities
+        string status
+    }
+
+    CLEANUP_RUN {
+        int id PK
+        datetime started_at
+        datetime finished_at
+        bool dry_run
+        int packages_deleted
+        float db_size_before_mb
+        float db_size_after_mb
+        string status
+    }
+```
+
+**Notes**
+
+- `PACKAGE` has a unique constraint on (`ecosystem`, `name`).
+- `embedding` uses the pgvector `vector` type, with an HNSW or IVFFlat index for fast similarity search.
+- `PACKAGE_USAGE` has one row per package, created when the package is stored. Deleting a package cascades to its usage row, edges, vulnerabilities and maintainer links (`ON DELETE CASCADE`).
+- `PACKAGE_DEPENDENCY.depends_on_id` may point to a package outside the stored set. Decided: store a stub row with `is_stub = true` (ecosystem and name only). Stubs are fetched fully only when someone opens them, and stubs that nothing references any more are removed by the cleanup job.
+- `FETCH_JOB` rows give the UI something to poll while a background add runs. `package_id` is empty until the add succeeds.
+- `INGEST_RUN` and `CLEANUP_RUN` are logs. The UI reads `INGEST_RUN` to show "data last updated".
+
+---
+
+## 9. User journey
+
+```mermaid
+journey
+    title Developer finds a safer library
+    section Search
+      Open app: 5: Developer
+      Type query: 5: Developer
+      Set filters: 4: Developer
+      Scan results: 4: Developer
+    section Evaluate
+      Open package: 4: Developer
+      Read risk score: 5: Developer
+      View graph: 4: Developer
+      Check vulnerabilities: 4: Developer
+    section Decide
+      Compare options: 4: Developer
+      Copy install command: 5: Developer
+```
+
+The labels in the diagram are kept short so they fit. What each step means:
+
+| Step | What happens |
+|------|--------------|
+| Type query | The developer writes a plain-English query, such as "lightweight alternative to pandas". |
+| Set filters | Optional filters for ecosystem, maximum size, dependency count and freshness. |
+| Scan results | Ranked package cards, each with size, dependency count and risk score. |
+| Open package | The package page with summary, versions and maintainers. |
+| Read risk score | The score with the reasons behind it. |
+| View graph | The dependency graph, limited to about 3 levels. |
+| Check vulnerabilities | Known issues plus the blast radius (which packages depend on it). |
+| Compare options | Similar packages, shown by size and risk. |
+| Copy install command | The developer picks a package and copies `pip install` or `npm install`. |
+
+### Search request flow
+
+```mermaid
+sequenceDiagram
+    actor Dev as Developer
+    participant UI as Streamlit UI
+    participant API as FastAPI
+    participant EMB as Embedding model
+    participant DB as PostgreSQL + pgvector
+
+    Dev->>UI: Types "lightweight alternative to pandas"
+    UI->>API: GET /search with query and filters
+    API->>EMB: Embed query text
+    EMB-->>API: Query vector
+    API->>DB: Nearest-neighbour search plus filters
+    DB-->>API: Top matching packages
+    API-->>UI: Results with size, dependency count, risk score
+    UI-->>Dev: Ranked package cards
+
+    Dev->>UI: Opens a package
+    UI->>API: GET /package/ecosystem/name
+    API->>DB: Load package, vulnerabilities, maintainers, edges
+    API->>DB: Increase view_count, set last_accessed_at
+    DB-->>API: Rows
+    API->>API: Build graph with networkx, compute depth and blast radius
+    API-->>UI: Package detail and graph data
+    UI-->>Dev: Page with risk explanation and pyvis graph
+```
+
+### On-demand add flow (package not stored yet)
+
+```mermaid
+sequenceDiagram
+    actor Dev as Developer
+    participant UI as Streamlit UI
+    participant API as FastAPI
+    participant DB as PostgreSQL + pgvector
+    participant REG as PyPI or npm
+    participant OSV as OSV.dev
+
+    Dev->>UI: Enters an exact package name
+    UI->>API: GET /package/ecosystem/name
+    API->>DB: Look up package
+    DB-->>API: Not found
+    API->>API: Validate name format and check rate limits
+    API->>DB: Create fetch_job with status pending
+    API-->>UI: Accepted, job id
+    Note over API: Background task starts
+    API->>REG: Fetch metadata and dependencies
+    REG-->>API: Package data or 404
+    API->>OSV: Fetch vulnerabilities
+    OSV-->>API: Advisories
+    API->>API: Embed summary and compute risk score
+    API->>DB: Upsert package, edges, vulnerabilities, usage row
+    API->>DB: Mark fetch_job done
+    UI->>API: Poll job status
+    API-->>UI: Done
+    UI->>API: GET /package/ecosystem/name
+    API-->>UI: Package detail
+    UI-->>Dev: Package page with a user-added badge
+```
+
+---
+
+## 10. On-demand add and usage-based cleanup
+
+### 10.1 On-demand add
+
+Triggered only when a user looks up an **exact package name** that is not in the database. Semantic search never triggers it.
+
+1. UI shows "Not tracked yet. Add it?"
+2. API validates the name with a strict regex and only calls the fixed registry hosts. User-supplied URLs are never accepted.
+3. API checks rate limits. If the package does not exist (404), it stops and the UI says so.
+4. A `fetch_job` row is created and a FastAPI background task does the work, so the UI can show "Fetching..." and poll for status.
+5. The task fetches metadata, dependencies and vulnerabilities, embeds the summary, computes the risk score, and **upserts** everything. The unique (`ecosystem`, `name`) constraint prevents duplicates when two users add the same package at once.
+6. A `package_usage` row is created and `source` is set to `on_demand`.
+
+**Safeguards**
+
+| Risk | Safeguard |
+|------|-----------|
+| Someone scripts thousands of fake names | Rate limits per IP or session, an hourly and daily global cap on adds. |
+| Fetch recursion explodes | Store only the direct dependency names as edges. Do not fetch each dependency. |
+| Slow request | Background task plus status polling. |
+| Embedding model memory in the API (about 300 to 500 MB) | Smaller model, a separate worker, or a host with more memory. Search by name can work before embedding finishes. |
+| Stale data for added packages | Weekly and daily jobs refresh every stored package, not only curated ones. |
+
+### 10.2 Usage tracking
+
+Table `package_usage`, in the same database, one row per package:
+
+| Column | Meaning |
+|--------|---------|
+| `view_count` | Times the package page was opened |
+| `search_hit_count` | Times it was opened from results or looked up by exact name |
+| `last_accessed_at` | Used for least-recently-used decisions |
+| `first_added_at` | Protects new additions |
+
+Rules: update counts atomically (`SET view_count = view_count + 1`). Count page opens and exact-name lookups, not mere appearances in a results list. Exclude your own testing visits.
+
+**Keeping counts fresh:** `last_accessed_at` is never reset. `view_count` and `search_hit_count` are reset to 0 for the surviving packages right after each cleanup run, never before it. The next cleanup then compares usage over the last two weeks only, so a package that was popular months ago does not stay protected forever. The table has one row per package, so it stays tiny whatever the traffic. Optional alternative: halve the counts every week (`view_count = view_count / 2`) so old views fade out gradually.
+
+### 10.3 Biweekly cleanup job
+
+```mermaid
+flowchart TD
+    A["Cleanup job starts"] --> B{"DB size above 80% of limit?"}
+    B -- No --> C["Log and stop"]
+    B -- Yes --> D["List candidates that are not protected"]
+    D --> E["Sort by last_accessed_at, then view_count"]
+    E --> F["Delete least used until size is about 60%"]
+    F --> G["Cascade delete edges, vulnerabilities, maintainer links"]
+    G --> H["Remove orphaned maintainers"]
+    H --> I["Write cleanup_run log"]
+    I --> R["Reset view counts to 0 for surviving packages"]
+    R --> J["Next weekly ingest refills from the ranked list"]
+```
+
+**Protected by default (configurable in one settings file):**
+
+- Curated top-list packages (`source = curated`)
+- Packages added in the last 14 days
+- Packages with `is_pinned = true`
+- Packages that other stored packages depend on
+
+**Other rules**
+
+- Run in **dry-run mode** for the first few runs: log what would be deleted, delete nothing, and do not reset the counters.
+- Reset the usage counters only **after** the deletion step, never before, or every package would look unused.
+- Thresholds (80% trigger, 60% target, 14-day grace period) live in settings, not in code.
+- A deleted package that is searched again is simply fetched again by the on-demand add.
+- After cleanup, the next weekly ingest loads the next-ranked packages from `packages.csv` until the space fills again.
+
+---
+
+## 11. Risk score (initial design)
+
+A score from 0 (low risk) to 100 (high risk), always shown with the reasons behind it. Each part is normalised to 0 to 1, then weighted. These weights are a starting point to tune later.
+
+| Signal | Weight | What it measures |
+|--------|--------|------------------|
+| Open vulnerabilities | 35% | Count and severity of known issues in the latest version |
+| Maintainer concentration | 20% | One maintainer scores higher risk than several |
+| Staleness | 20% | Time since the last release |
+| Dependency depth | 15% | Size and depth of the transitive dependency tree |
+| Deprecation | 10% | Marked deprecated or archived |
+
+```python
+def risk_score(vuln, maintainers, staleness, depth, deprecated):
+    # every input is already scaled between 0 and 1
+    score = (
+        0.35 * vuln
+        + 0.20 * maintainers
+        + 0.20 * staleness
+        + 0.15 * depth
+        + 0.10 * deprecated
+    )
+    return round(score * 100)
+```
+
+**Blast radius** is shown separately, not mixed into the score. It measures impact (how many packages depend on this one), whereas the score measures likelihood of trouble.
+
+---
+
+## 12. Ingestion and scheduling
+
+| Job | Frequency | Does |
+|-----|-----------|------|
+| `build_package_list.py` | Monthly | Rebuilds `packages.csv` from the ranked sources, commits it. |
+| `ingest.py` | Weekly | Fetches metadata, dependencies, maintainers for all stored packages. Embeds new or changed ones. Upserts rows. Recomputes risk scores. Loads the next-ranked curated packages if there is space. Logs an `ingest_run`. |
+| Vulnerability refresh | Daily | Batch-queries OSV.dev, updates `vulnerability`. |
+| Cleanup job | Biweekly | Evicts least used, unprotected packages if the database is above the size threshold. Logs a `cleanup_run`. |
+| On-demand add | When needed | Background task in the API (section 10.1). |
+
+Rules: polite delays between calls, retries on failure, a `User-Agent` header, secrets (`DATABASE_URL`, GitHub token) stored as environment variables or GitHub Secrets. The first full load is run manually on a local machine.
+
+Example GitHub Actions schedules:
+
+```yaml
+# weekly ingest
+on:
+  schedule:
+    - cron: "0 2 * * 0"   # Sundays 02:00 UTC
+  workflow_dispatch:
+```
+
+```yaml
+# biweekly cleanup: runs on the 1st and 15th of each month
+on:
+  schedule:
+    - cron: "0 3 1,15 * *"
+  workflow_dispatch:
+```
+
+---
+
+## 13. Build plan with Spec Kit
+
+### Setup
+
+```
+pip install uv
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+specify init package-intelligence --ai claude
+cd package-intelligence
+git init
+python -m venv .venv
+```
+
+Activate the environment (Windows: `.venv\Scripts\activate`), then run the Spec Kit commands in Claude Code, in this order:
+
+1. `/speckit.constitution`
+2. `/speckit.specify`
+3. `/speckit.clarify`
+4. `/speckit.plan`
+5. `/speckit.tasks`
+6. `/speckit.analyze` (optional)
+7. `/speckit.implement` (one phase at a time)
+
+### Prompt: constitution
+
+> Beginner-friendly Python. Simple, readable code with short functions and comments. No advanced language features. Fetch external data ahead of time and store it. The only live external calls allowed are the controlled on-demand add of a missing package, which must be validated, rate-limited and run in the background. Free tools only. Minimal dependencies. Every module has a small test. Secrets only in environment variables. Destructive jobs must support a dry-run mode. All external API fetching lives in one module, tested with saved sample responses.
+
+### Prompt: specify
+
+> A package intelligence app for Python (PyPI) and JavaScript (npm) packages. Users search by meaning (e.g. "a lightweight alternative to pandas" or "Python equivalent of express"), across or within ecosystems, with filters for size, dependency count and freshness. Results show size, dependency count and a risk score with reasons. Users can open a package to see its dependency graph, maintainers and known vulnerabilities, and see which packages would be affected by a vulnerability (blast radius). Data comes from PyPI, npm, deps.dev, OSV.dev and the GitHub API, starting with the top 1,500 packages of each ecosystem, refreshed on a schedule. If a user looks up an exact package name that is not stored, the app fetches it on demand (validated and rate-limited), stores it and embeds it. The app counts views per package in a separate table, and a biweekly cleanup removes rarely used on-demand packages when the database is nearly full, then refills from the ranked list.
+
+### Prompt: plan
+
+> Python, FastAPI backend, PostgreSQL with pgvector (Supabase), SQLAlchemy and Alembic migrations, sentence-transformers for embeddings, networkx for graph analysis (depth, blast radius), Streamlit UI with pyvis for graph display. A single idempotent ingest.py script using upserts, skipping unchanged packages and embedding only new or changed ones. Weekly ingestion, daily vulnerability refresh and a biweekly cleanup job with GitHub Actions cron. On-demand add runs as a FastAPI background task with a fetch_job status table and rate limiting. A package_usage table in the same database counts views, and the cleanup job evicts least recently used non-protected packages when the database exceeds 80 percent of its limit, down to about 60 percent, with a dry-run mode, and resets the view counters of surviving packages after each run (last_accessed_at is never reset). Runs are recorded in ingest_run and cleanup_run tables. Dependencies that point to packages not yet stored are saved as stub rows (is_stub) and fetched fully only when opened. "Lighter" means install size plus direct dependency count, shown on every card. Risk-score weights live in one config file. Secrets in environment variables.
+
+### Suggested milestones
+
+| Milestone | Outcome |
+|-----------|---------|
+| M0 | Spike: test the APIs, embedding quality, memory use and the database (section 15). |
+| M1 | Database schema and migrations; PyPI-only ingestion for about 100 packages. |
+| M2 | Embeddings and semantic search endpoint. |
+| M3 | Add npm ingestion using the same loader. |
+| M4 | Vulnerabilities, dependency edges, risk score. |
+| M5 | Graph service: depth and blast radius. |
+| M6 | Streamlit UI: search, package page, graph. |
+| M7 | Scale to 1,500 per ecosystem; scheduled jobs. |
+| M8 | On-demand add with fetch_job status and rate limits. |
+| M9 | Usage tracking and biweekly cleanup (dry run first). |
+| M10 | Deploy, add error tracking, write the README. |
+
+Get PyPI working end to end first. npm then becomes an addition, not a restart.
+
+---
+
+## 14. Risks and open questions
+
+| Risk or question | Plan |
+|------------------|------|
+| API rate limits | Delays, retries, GitHub token, store everything locally. Tested in the spike (section 15). |
+| npm dependency trees are huge | Direct edges only, depth-limited traversal. |
+| Edges pointing outside the stored set | Decided: stub rows with an `is_stub` flag (section 16). |
+| "Lighter" is vague | Decided: install size plus direct dependency count, shown on every card (section 16). |
+| Free-tier database limits (about 500 MB) | Usage-based cleanup keeps size under control. |
+| Free tiers sleep when idle | Document it; first load may be slow. |
+| Risk-score weights are subjective | Show the reasons, keep weights in one config file, tune later. |
+| API formats or terms change | Check docs before launch; keep fetching code in one module. |
+| Abuse of the on-demand add | Strict name validation, rate limits, global caps, background jobs. |
+| Cleanup deletes something useful | Protected list, grace period, dry-run mode, run logs. |
+| Embedding model memory inside the API | Smaller model, separate worker, or more memory. Measured in the spike (section 15). |
+
+## 15. Spike plan (milestone M0)
+
+Before the real build, spend one to two days on throwaway scripts in a `spike/` folder. The goal is to prove the riskiest assumptions cheaply. Write the results in `spike/RESULTS.md` and update this document.
+
+| # | Experiment | Pass if | If it fails |
+|---|------------|---------|-------------|
+| 1 | **APIs:** fetch 20 PyPI and 20 npm packages (metadata and dependencies) and their OSV vulnerabilities, with polite delays. | Every call returns data, no rate-limit errors, and the fields you need exist. | Use deps.dev for the missing fields, or drop the field from v1. |
+| 2 | **Embedding quality:** embed those 40 summaries and run 5 test queries, such as "lightweight alternative to pandas", "Python equivalent of express", "HTTP client library", "date and time handling", "web framework". | The expected package appears in the top 5 for at least 4 of the 5 queries. | Add keywords or the first README paragraph to the embedded text, or try another model. |
+| 3 | **Memory:** load the embedding model and embed one text while watching RAM. | The API process stays under about 1 GB. | Use a smaller model, a separate embedding worker, or a host with more memory. |
+| 4 | **Database:** create a Supabase project, enable pgvector, insert the 40 rows, run one similarity query. | The query returns in well under a second, and the connection works from your machine and from GitHub Actions. | Try Neon, or run Postgres locally in Docker. |
+
+If all four pass, the project is low risk and you can start M1. If one fails, you found the problem for the price of an afternoon.
+
+---
+
+## 16. Decisions on open questions
+
+| Question | Decision | Why |
+|----------|----------|-----|
+| Dependency edges that point outside the stored set | Save a **stub row** (`is_stub = true`, ecosystem and name only). Fetch it fully only when someone opens it. The cleanup job removes stubs that nothing references. | The graph stays complete without fetching everything, and stubs are tiny. |
+| What "lighter" means | **Install size plus direct dependency count**, shown on every package card. | Simple, measurable, and explainable to users. |
+| Risk-score weights | Use the weights in section 11, kept in **one config file**. Tune them after reviewing about 20 real packages. | The weights are subjective, so keep them adjustable and always show the reasons. |
+| What gets embedded | **Name, summary and keywords.** Skip full READMEs in v1. | Smaller and faster. Revisit only if the spike queries (section 15) fail. |
+
+---
+
+## 17. Safety nets
+
+- **One fetching module.** All external API calls live in one place (for example `fetchers/`), with tests that use saved sample responses. If an API changes, one module breaks, not the whole app.
+- **On-demand add ships with limits on.** Rate limits, strict name validation and exact names only, from the first version.
+- **Cleanup stays in dry-run** until you have reviewed a few `cleanup_run` logs.
+- **Visibility.** A health-check endpoint and a "data last updated" label in the UI.
+- **Build in milestone order.** Do not start the cleanup job (M9) until search (M2) and the UI (M6) work.
+- **Commit often.** Commit after every Spec Kit phase, and keep one small test per module.
+- **Write decisions down.** Record each decision in this document so it is not debated twice.
+
+---
+
+## 18. Definition of done (v1)
+
+- A user can search by meaning and get relevant PyPI and npm results.
+- Every result shows size, dependency count and risk score with reasons.
+- A package page shows maintainers, vulnerabilities, a dependency graph and blast radius.
+- An exact package name that is not stored can be added on demand and then viewed.
+- Views are counted, and the biweekly cleanup keeps the database under its size target without removing protected packages.
+- Data refreshes automatically, and the UI shows when it last updated.
+- The app is deployed on free tiers with a public link and a README.
+- The spike checks in section 15 passed before the main build started, and the results are recorded.
