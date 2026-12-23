@@ -12,6 +12,17 @@ use, database), each with a clear pass or fail printout. The result is a short r
 No UI. Use the local database. Keep everything in one spike/ folder and record the results in
 spike/RESULTS.md."
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: What should a package's "size" mean when we collect it? → A: The unpacked size of the package
+  itself, without its dependencies, for both PyPI and npm.
+- Q: Which dependencies should count as a package's "direct dependencies"? → A: Only the ones that a
+  normal install always brings in. Optional and development dependencies are left out.
+- Q: What should happen to the 40 test packages in the database after the check finishes? → A: Keep
+  them in a separate area called `spike`, and provide a simple command that deletes that area.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user in every story is the developer, who must decide whether the project is safe to build as
@@ -82,6 +93,10 @@ packages stored, the search results, the time taken, and PASS or FAIL.
    stored and no other data in the database is changed.
 3. **Given** the database is stopped or its address is missing, **When** the check runs, **Then** it
    prints FAIL with a plain explanation of what to fix and never shows the password.
+4. **Given** the check has finished, **When** the developer opens the database, **Then** the 40 packages
+   are visible in the `spike` area.
+5. **Given** the `spike` area exists, **When** the developer runs the cleanup command, **Then** it lists
+   what would be deleted and deletes nothing until the developer confirms with an explicit option.
 
 ---
 
@@ -131,7 +146,8 @@ answer, and the results document contains the same information.
   search.
 - A source is slow or limits requests: wait briefly, retry a small number of times, then report it.
 - A package has no known vulnerabilities: this is a valid answer, not a missing field.
-- A package has no dependencies: this is a valid answer, not a missing field.
+- A package has no dependencies, or only optional or development ones: its count is zero, which is a
+  valid answer, not a missing field.
 - The search model cannot be downloaded: print FAIL with a plain explanation of the cause.
 - A check needs saved package data that does not exist yet: say which check to run first.
 
@@ -143,8 +159,11 @@ answer, and the results document contains the same information.
 
 - **FR-001**: The check MUST collect data for a fixed, written list of 20 PyPI and 20 npm packages that
   includes an expected answer for each of the five test queries.
-- **FR-002**: For each package, the check MUST look for: name, latest version, summary, keywords, size,
-  direct dependencies, maintainers, last release date, deprecation status and known vulnerabilities.
+- **FR-002**: For each package, the check MUST look for: name, latest version, summary, keywords,
+  unpacked size, direct dependencies, maintainers, last release date, deprecation status and known
+  vulnerabilities. Unpacked size means the size of the package's own files once unpacked, in MB,
+  without its dependencies, measured the same way for both ecosystems. Direct dependencies means only
+  those a normal install always brings in, not optional or development ones.
 - **FR-003**: The check MUST report every missing field by package and ecosystem, plus a total for each
   field.
 - **FR-004**: The check MUST pass only if every request succeeds, no source reports a rate limit, and
@@ -166,11 +185,13 @@ answer, and the results document contains the same information.
 
 - **FR-011**: The check MUST read the database address from the private settings file and MUST NOT print
   the password.
-- **FR-012**: The check MUST store the 40 packages in an area used only by the spike, and MUST NOT
-  change any other data.
+- **FR-012**: The check MUST store the 40 packages in a separate area called `spike`, keep them there
+  after it finishes, and MUST NOT change any other data.
 - **FR-013**: The check MUST give the same stored result when run more than once.
 - **FR-014**: The check MUST pass only if all 40 packages are stored and one similarity search returns
   five ranked results in under one second.
+- **FR-022**: A separate cleanup command MUST delete the `spike` area and nothing else. By default it
+  MUST only show what would be deleted, and it MUST delete only when explicitly told to.
 
 **Memory check**
 
