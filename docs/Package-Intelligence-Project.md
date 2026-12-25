@@ -600,12 +600,36 @@ Before the real build, spend one to two days on throwaway scripts in a `spike/` 
 
 | # | Experiment | Pass if | If it fails |
 |---|------------|---------|-------------|
-| 1 | **APIs:** fetch 20 PyPI and 20 npm packages (metadata and dependencies) and their OSV vulnerabilities, with polite delays. | Every call returns data, no rate-limit errors, and the fields you need exist. | Use deps.dev for the missing fields, or drop the field from v1. |
+| 1 | **APIs:** fetch 20 PyPI and 20 npm packages (metadata and dependencies) and their OSV vulnerabilities with severity, with polite delays. | Every call returns data, no rate-limit errors, and the fields you need exist. | Use deps.dev for the missing fields, or drop the field from v1. |
 | 2 | **Embedding quality:** embed those 40 summaries and run 5 test queries, such as "lightweight alternative to pandas", "Python equivalent of express", "HTTP client library", "date and time handling", "web framework". | The expected package appears in the top 5 for at least 4 of the 5 queries. | Add keywords or the first README paragraph to the embedded text, or try another model. |
 | 3 | **Memory:** load the embedding model and embed one text while watching RAM. | The API process stays under about 1 GB. | Use a smaller model, a separate embedding worker, or a host with more memory. |
-| 4 | **Database:** create a Supabase project, enable pgvector, insert the 40 rows, run one similarity query. | The query returns in well under a second, and the connection works from your machine and from GitHub Actions. | Try Neon, or run Postgres locally in Docker. |
+| 4 | **Database:** use the local Postgres with pgvector, insert the fetched packages, run one similarity query. | Every fetched package is stored, and the query returns in under a second. | Check that local Postgres is running, or try Neon or Supabase. |
 
-If all four pass, the project is low risk and you can start M1. If one fails, you found the problem for the price of an afternoon.
+### Results (run 2026-12-25)
+
+All four passed. The latest full run is in `spike/RESULTS.md`.
+
+| # | Experiment | Result | Measured |
+|---|------------|--------|----------|
+| 1 | APIs | Pass | 40 of 40 packages, no failed requests or rate limits. 14 have no keywords. |
+| 2 | Embedding quality | Pass | 5 of 5 queries. First expected package at ranks 2, 3, 1, 1, 1. |
+| 3 | Memory | Pass | About 513 MB peak working set on Windows. Peak committed memory was 992 MB (measured once). |
+| 4 | Database | Pass | 40 rows stored, one search in under 5 ms, no index. |
+
+No decision in section 16 changed.
+
+**What this does not prove, to handle in later features:**
+
+- **Comparison queries (M2):** "lightweight alternative to pandas" returns `pandas` first, and "Python equivalent of express" returns `requests` first and `flask` third. Search needs a way to handle a package named in the query.
+- **Hosting memory (M10):** a host limited to 512 MB may be too small. Measure again on the real host before choosing it.
+- **Scale (M7):** 40 rows say little about search quality or speed with about 3,000 packages.
+- **Download size (feature 2):** reading PyPI package sizes downloaded 10.2 MB for 20 packages. At that rate, 1,500 packages would be roughly 750 MB.
+
+**Postponed (decided 2026-12-25):** testing a hosted database (Supabase or Neon), and connecting to it from GitHub Actions, is not part of the spike. Development uses local Postgres, so nothing before the scheduled jobs needs it. It must be tested, and the result recorded here, before M7 starts.
+
+**Open question for the data foundation feature:** size without dependencies can mislead. `polars` measures 4.7 MB because its main code is in a separate dependency, while `pandas` measures 41.5 MB. Decide how "lighter" (section 16) handles this.
+
+All four passed, so M1 can start.
 
 ---
 

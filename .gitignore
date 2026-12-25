@@ -230,3 +230,6 @@ Thumbs.db
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Spike: saved package data holds maintainers' account names
+spike/data/packages.json

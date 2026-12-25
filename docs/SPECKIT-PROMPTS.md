@@ -46,14 +46,14 @@ Feasibility spike for Package Intelligence, as described in section 15 of docs/P
 1. API check: fetch metadata for 20 PyPI and 20 npm packages and report what fields are missing.
 2. Embedding quality: embed package summaries with all-MiniLM-L6-v2 and run 5 test queries. Pass if the expected package is in the top 5 for at least 4 queries.
 3. Memory check: confirm the embedding model runs in under about 1 GB of memory.
-4. Database check: connect to Supabase, enable pgvector, store a few embeddings and run one similarity query.
+4. Database check: connect to the local Postgres database (address in .env), enable pgvector, store a few embeddings and run one similarity query.
 The result is a short report in the terminal. No UI.
 ```
 
 ### `/speckit.plan`
 
 ```
-Use Python scripts in a spikes/ folder. Libraries: requests, sentence-transformers, psycopg or SQLAlchemy, pgvector. Read the connection string from .env. Keep each check in its own function and its own file.
+Use Python scripts in a spike/ folder. Libraries: requests, sentence-transformers, psycopg or SQLAlchemy, pgvector. Read the connection string from .env. Keep each check in its own function and its own file.
 ```
 
 ## Feature 2: data foundation

@@ -1,0 +1,17 @@
+{
+  "name": "request",
+  "dist-tags": {"latest": "2.88.2"},
+  "versions": {"2.88.2": {
+    "description": "Simplified HTTP request client.",
+    "keywords": ["http", "simple"],
+    "deprecated": "request has been deprecated",
+    "dependencies": {"qs": "~6.5.2", "uuid": "^3.3.2", "fsevents": "*"},
+    "optionalDependencies": {"fsevents": "*"},
+    "devDependencies": {"tape": "^4"},
+    "peerDependencies": {"needed": "*", "extra-peer": "*"},
+    "peerDependenciesMeta": {"extra-peer": {"optional": true}},
+    "dist": {"unpackedSize": 2097152}
+  }},
+  "maintainers": [{"name": "carol"}, {"name": "dan"}],
+  "time": {"2.88.2": "2020-02-11T16:00:00.000Z", "modified": "2026-01-01T00:00:00.000Z"}
+}

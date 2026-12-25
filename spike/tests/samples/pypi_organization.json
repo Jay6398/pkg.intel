@@ -1,0 +1,12 @@
+{
+  "info": {
+    "name": "click", "version": "8.5.1", "summary": "Command line toolkit",
+    "keywords": "", "classifiers": ["Development Status :: 5 - Production/Stable"],
+    "yanked": false, "requires_dist": null
+  },
+  "urls": [
+    {"filename": "click-8.5.1-py3-none-any.whl", "packagetype": "bdist_wheel",
+     "url": "https://files.example/click.whl", "size": 100, "upload_time": "2026-11-06T10:00:00"}
+  ],
+  "ownership": {"organization": "pallets", "roles": []}
+}
