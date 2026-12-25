@@ -9,7 +9,7 @@
 **Input**: User description: "Feasibility spike for Package Intelligence, as described in section 15 of
 docs/Package-Intelligence-Project.md. Four small checks (package data sources, search quality, memory
 use, database), each with a clear pass or fail printout. The result is a short report in the terminal.
-No UI. Use the local database. Keep everything in one spike/ folder and record the results in
+No UI. Use the local database. Keep everything in one src/spike/ folder and record the results in
 spike/RESULTS.md."
 
 ## Clarifications

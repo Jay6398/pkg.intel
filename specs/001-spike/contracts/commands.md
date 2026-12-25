@@ -4,13 +4,13 @@ Run every command from the project root with `.venv` activated.
 
 | Command | Needs first | Does |
 |---|---|---|
-| `python -m spike.check_data` | Internet | Collects 40 packages and saves `spike/data/packages.json` |
-| `python -m spike.check_search` | Saved package data | Runs five searches |
-| `python -m spike.check_database` | Saved package data, database running | Stores the saved packages and runs one search |
-| `python -m spike.check_memory` | Nothing | Measures the model's peak memory |
-| `python -m spike.run_all` | Internet, database running | Runs all four and writes `spike/RESULTS.md` |
-| `python -m spike.cleanup` | Database running | Shows what would be deleted and deletes nothing |
-| `python -m spike.cleanup --delete` | Database running | Deletes the `spike` schema |
+| `python -m src.spike.check_data` | Internet | Collects 40 packages and saves `src/spike/data/packages.json` |
+| `python -m src.spike.check_search` | Saved package data | Runs five searches |
+| `python -m src.spike.check_database` | Saved package data, database running | Stores the saved packages and runs one search |
+| `python -m src.spike.check_memory` | Nothing | Measures the model's peak memory |
+| `python -m src.spike.run_all` | Internet, database running | Runs all four and writes `src/spike/RESULTS.md` |
+| `python -m src.spike.cleanup` | Database running | Shows what would be deleted and deletes nothing |
+| `python -m src.spike.cleanup --delete` | Database running | Deletes the `spike` schema |
 
 `check_search` and `check_memory` also need internet the first time, to download the model.
 

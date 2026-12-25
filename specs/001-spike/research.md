@@ -146,7 +146,7 @@ passes with a warning.
 
 ## 10. Library versions
 
-**Decision**: Pin exact versions in `spike/requirements.txt`, choosing releases that are at least two
+**Decision**: Pin exact versions in `src/spike/requirements.txt`, choosing releases that are at least two
 weeks old.
 
 **Rationale**: Exact versions make the spike repeatable. **Checked**: the newest PyTorch and `psycopg`

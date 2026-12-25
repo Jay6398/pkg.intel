@@ -1,6 +1,6 @@
 import pytest
 
-from spike import common
+from src.spike import common
 
 
 def test_result_ends_with_one_pass_line():

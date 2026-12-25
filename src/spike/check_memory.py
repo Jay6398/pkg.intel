@@ -5,7 +5,7 @@ import sys
 
 import psutil
 
-from spike import common, config, embeddings
+from src.spike import common, config, embeddings
 
 NAME = "Memory"
 # The first run downloads the model, so allow plenty of time.
@@ -58,7 +58,7 @@ def failed(problem):
 def run():
     """Measure in a separate process, so nothing loaded here is counted."""
     print(NAME)
-    command = [sys.executable, "-m", "spike.check_memory", "--measure"]
+    command = [sys.executable, "-m", "src.spike.check_memory", "--measure"]
     try:
         process = subprocess.run(
             command, capture_output=True, text=True, errors="replace",

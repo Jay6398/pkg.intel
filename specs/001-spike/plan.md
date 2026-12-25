@@ -6,7 +6,7 @@
 
 Four small checks tell the developer whether Package Intelligence can be built as designed: package
 data, search quality, database and memory. Each check is one Python file that prints PASS or FAIL. One
-command runs them all and writes `spike/RESULTS.md`. The reasons behind the technical choices are in
+command runs them all and writes `src/spike/RESULTS.md`. The reasons behind the technical choices are in
 [research.md](./research.md).
 
 ## Technical Context
@@ -28,7 +28,7 @@ command runs them all and writes `spike/RESULTS.md`. The reasons behind the tech
 | `pytest` | Runs the tests |
 
 **Storage**: Local PostgreSQL 16 with pgvector, in a separate schema called `spike`. Collected package
-data is saved in `spike/data/packages.json`.
+data is saved in `src/spike/data/packages.json`.
 
 **Testing**: pytest, with saved sample responses. No internet or database is needed.
 
@@ -62,7 +62,7 @@ data is saved in `spike/data/packages.json`.
 ### Documentation (this feature)
 
 ```text
-specs/001-spike/
+specs/001-src/spike/
 ├── spec.md
 ├── plan.md
 ├── research.md
@@ -78,7 +78,7 @@ specs/001-spike/
 ### Source Code (repository root)
 
 ```text
-spike/
+src/spike/
 ├── __init__.py
 ├── requirements.txt     # exact versions, used only by the spike
 ├── config.py            # package list, queries, expected answers, limits, fallbacks
@@ -99,8 +99,8 @@ spike/
     └── test_*.py        # one per module
 ```
 
-**Structure Decision**: Everything stays in `spike/` so it can be removed in one step later. The final
-app will use its own folders and will not import from `spike/`.
+**Structure Decision**: Everything stays in `src/spike/` so it can be removed in one step later. The final
+app will use its own folders and will not import from `src/spike/`.
 
 ## How the parts fit together
 
@@ -119,6 +119,6 @@ numbers and returns PASS or FAIL). The tests cover the judging part.
 
 | Exception | Why Needed | Simpler or Stricter Option Rejected Because |
 |-----------|------------|---------------------------------------------|
-| 1. Flat files in `spike/` instead of the `fetchers`, `db`, `search` module folders | Throwaway code that must be easy to run and delete | Building the final folders now would be guesswork before the spike has results |
+| 1. Flat files in `src/spike/` instead of the `fetchers`, `db`, `search` module folders | Throwaway code that must be easy to run and delete | Building the final folders now would be guesswork before the spike has results |
 | 2. The `spike` table is created directly, without Alembic | It is temporary and must not appear in the real migration history | An Alembic setup for one throwaway table would have to be undone in feature 2 |
 | 3. The database check removes outdated rows from `spike.sample_package` with no dry run | The table is a copy of the saved data, so a repeat run must give the same result (FR-013). Every row can be rebuilt by running the check | A dry-run option would add a step to every check and protect nothing that cannot be rebuilt |

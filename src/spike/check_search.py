@@ -1,5 +1,5 @@
 """Check 2: do plain-English searches find sensible packages?"""
-from spike import common, config, embeddings
+from src.spike import common, config, embeddings
 
 NAME = "Search quality"
 
@@ -74,7 +74,7 @@ def run(path=common.DATA_PATH):
     except embeddings.ModelError as error:
         return failed(str(error), "Fix the cause above, then run this check again.")
     if not packages:
-        return failed("The saved package data is empty.", "Run `python -m spike.check_data`.")
+        return failed("The saved package data is empty.", "Run `python -m src.spike.check_data`.")
     found = search_all(model, packages)
     for query, ranked in found.items():
         print_query(query, ranked)

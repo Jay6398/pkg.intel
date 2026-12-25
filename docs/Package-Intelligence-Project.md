@@ -596,7 +596,7 @@ Get PyPI working end to end first. npm then becomes an addition, not a restart.
 
 ## 15. Spike plan (milestone M0)
 
-Before the real build, spend one to two days on throwaway scripts in a `spike/` folder. The goal is to prove the riskiest assumptions cheaply. Write the results in `spike/RESULTS.md` and update this document.
+Before the real build, spend one to two days on throwaway scripts in a `src/spike/` folder. The goal is to prove the riskiest assumptions cheaply. Write the results in `src/spike/RESULTS.md` and update this document.
 
 | # | Experiment | Pass if | If it fails |
 |---|------------|---------|-------------|
@@ -607,7 +607,7 @@ Before the real build, spend one to two days on throwaway scripts in a `spike/` 
 
 ### Results (run 2026-12-25)
 
-All four passed. The latest full run is in `spike/RESULTS.md`.
+All four passed. The latest full run is in `src/spike/RESULTS.md`.
 
 | # | Experiment | Result | Measured |
 |---|------------|--------|----------|

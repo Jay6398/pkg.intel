@@ -1,8 +1,8 @@
 import pytest
 import requests
 
-from spike import fetchers
-from spike.tests.fakes import FakeResponse, make_wheel, sample
+from src.spike import fetchers
+from src.spike.tests.fakes import FakeResponse, make_wheel, sample
 
 
 @pytest.fixture(autouse=True)

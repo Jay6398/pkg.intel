@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from spike import check_memory
+from src.spike import check_memory
 
 
 @pytest.mark.parametrize("peak,passed,warned", [

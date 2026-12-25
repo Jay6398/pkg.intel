@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.exc import OperationalError
 
-from spike import check_database, common, embeddings
+from src.spike import check_database, common, embeddings
 
 SAVED = [{"ecosystem": "pypi", "name": "a", "summary": "s"}]
 

@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 
 SPIKE_DIR = Path(__file__).parent
-ROOT_DIR = SPIKE_DIR.parent
+ROOT_DIR = SPIKE_DIR.parents[1]  # src/spike -> project root
 DATA_PATH = SPIKE_DIR / "data" / "packages.json"
 
 
@@ -61,7 +61,7 @@ def save_data(data, path=DATA_PATH):
 def load_data(path=DATA_PATH):
     if not path.exists():
         raise MissingDataError(
-            "No saved package data. Run `python -m spike.check_data` first."
+            "No saved package data. Run `python -m src.spike.check_data` first."
         )
     return json.loads(path.read_text(encoding="utf-8"))
 

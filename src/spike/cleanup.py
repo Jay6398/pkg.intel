@@ -4,7 +4,7 @@ import argparse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from spike import common
+from src.spike import common
 
 TABLE = "spike.sample_package"
 SCHEMA = "spike"

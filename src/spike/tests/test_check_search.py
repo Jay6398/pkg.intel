@@ -1,4 +1,4 @@
-from spike import check_search, common, config, embeddings
+from src.spike import check_search, common, config, embeddings
 
 OTHERS = ["o1", "o2", "o3", "o4", "o5"]
 

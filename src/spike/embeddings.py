@@ -1,7 +1,7 @@
 """Turns packages and queries into embeddings (lists of numbers) and compares them."""
 import numpy
 
-from spike import config
+from src.spike import config
 
 
 class ModelError(Exception):
