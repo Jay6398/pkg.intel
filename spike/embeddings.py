@@ -22,8 +22,10 @@ def load_model():
 
         return SentenceTransformer(config.MODEL_NAME, device="cpu")
     except Exception as error:
+        # Library errors span several lines. Join them, so the whole cause is shown.
+        cause = " ".join(str(error).split()).rstrip(".")
         raise ModelError(
-            f"The search model could not be loaded: {error}. "
+            f"The search model could not be loaded: {cause}. "
             "Check the internet connection and that HF_HOME in .env can be written to."
         ) from error
 

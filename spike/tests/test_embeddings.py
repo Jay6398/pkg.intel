@@ -1,3 +1,8 @@
+import sys
+import types
+
+import pytest
+
 from spike import embeddings
 
 
@@ -16,3 +21,16 @@ def test_rank_puts_the_most_similar_first():
     ranked = embeddings.rank([1.0, 0.0], vectors, ["a", "b", "c"])
     assert [label for label, _ in ranked] == ["b", "c", "a"]
     assert round(ranked[0][1], 3) == 1.0
+
+
+def test_model_error_is_one_line_that_says_what_failed(monkeypatch):
+    def broken(*args, **kwargs):
+        raise OSError("We couldn't connect.\nCheck your internet connection.")
+
+    fake = types.SimpleNamespace(SentenceTransformer=broken)
+    monkeypatch.setitem(sys.modules, "sentence_transformers", fake)
+    with pytest.raises(embeddings.ModelError) as caught:
+        embeddings.load_model()
+    message = str(caught.value)
+    assert "\n" not in message and ".." not in message
+    assert message.startswith("The search model could not be loaded: We couldn't connect.")

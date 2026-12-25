@@ -3,6 +3,7 @@ requests==2.34.2
 packaging==26.4
 sentence-transformers==6.3.0
 # Installed by sentence-transformers; pinned so repeat installs match
+numpy==2.5.5
 torch==2.15.0
 transformers==5.26.0
 SQLAlchemy==2.1.10

@@ -162,10 +162,10 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 **Purpose**: Final checks and decisions
 
-- [ ] T034 Run `python -m pytest spike` with every test passing, and confirm that no test uses the internet or database
-- [ ] T035 Try the failure cases in `specs/001-spike/quickstart.md` step 6, and confirm that messages are clear and never show the password
-- [ ] T036 [P] Check `spike/*.py` against the constitution: functions under about 50 lines, comments on non-obvious parts, and outside calls only in `spike/fetchers.py`
-- [ ] T037 Record the spike results and any changed decision in sections 15 and 16 of `docs/Package-Intelligence-Project.md`, including the download size of PyPI packages and the `polars` size question for feature 2
+- [X] T034 Run `python -m pytest spike` with every test passing, and confirm that no test uses the internet or database
+- [X] T035 Try the failure cases in `specs/001-spike/quickstart.md` step 6, and confirm that messages are clear and never show the password
+- [X] T036 [P] Check `spike/*.py` against the constitution: functions under about 50 lines, comments on non-obvious parts, and outside calls only in `spike/fetchers.py`
+- [X] T037 Record the spike results and any changed decision in sections 15 and 16 of `docs/Package-Intelligence-Project.md`, including the download size of PyPI packages and the `polars` size question for feature 2
 
 ---
 

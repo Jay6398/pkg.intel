@@ -18,6 +18,7 @@ command runs them all and writes `spike/RESULTS.md`. The reasons behind the tech
 | Library | What it does here |
 |---|---|
 | `requests` | Fetches data from PyPI, npm and OSV |
+| `numpy` | Compares embeddings (arithmetic on lists of numbers) |
 | `packaging` | Reads Python dependency lines such as `tzdata; sys_platform == "win32"` |
 | `sentence-transformers` | Turns text into lists of numbers (embeddings) that can be compared |
 | `SQLAlchemy`, `psycopg`, `pgvector` | Talk to Postgres and store embeddings |
@@ -43,7 +44,7 @@ data is saved in `spike/data/packages.json`.
 
 ## Constitution Check
 
-*Checked before research and again after design. Result: pass, with two recorded exceptions.*
+*Checked before research and again after design. Result: pass, with three recorded exceptions.*
 
 | Principle | Result | How the plan meets it |
 |---|---|---|
@@ -51,7 +52,7 @@ data is saved in `spike/data/packages.json`.
 | II. Modular | Exception 1 | All outside calls are in `fetchers.py`; rules and limits are in `config.py` |
 | III. Tested | Pass | A test file for each module, using saved responses |
 | IV. Database first | Exception 2 | Loading is repeatable; no user-triggered calls exist here |
-| V. Secrets and deletion | Pass | Address read from `.env`, password never printed, cleanup previews by default |
+| V. Secrets and deletion | Exception 3 | Address read from `.env`, password never printed, cleanup previews by default |
 | VI. Design system | Not applicable | No screens |
 | VII. Prove it first | Pass | This is the spike |
 | Free tools only | Pass | All libraries, sources and the model are free |
@@ -120,3 +121,4 @@ numbers and returns PASS or FAIL). The tests cover the judging part.
 |-----------|------------|---------------------------------------------|
 | 1. Flat files in `spike/` instead of the `fetchers`, `db`, `search` module folders | Throwaway code that must be easy to run and delete | Building the final folders now would be guesswork before the spike has results |
 | 2. The `spike` table is created directly, without Alembic | It is temporary and must not appear in the real migration history | An Alembic setup for one throwaway table would have to be undone in feature 2 |
+| 3. The database check removes outdated rows from `spike.sample_package` with no dry run | The table is a copy of the saved data, so a repeat run must give the same result (FR-013). Every row can be rebuilt by running the check | A dry-run option would add a step to every check and protect nothing that cannot be rebuilt |

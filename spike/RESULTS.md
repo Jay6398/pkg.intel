@@ -2,8 +2,8 @@
 
 Written by `python -m spike.run_all`. Each full run replaces this file.
 
-- Date: 2026-12-25 14:50
-- Run time: 2.2 minutes
+- Date: 2026-12-25 15:01
+- Run time: 2.7 minutes
 
 **Overall: PASS**
 
@@ -11,8 +11,8 @@ Written by `python -m spike.run_all`. Each full run replaces this file.
 |---|---|---|
 | Package data | PASS | packages saved: 40; failed requests: 0; downloaded for PyPI sizes: 10.2 MB |
 | Search quality | PASS | queries matched: 5 of 5; first expected ranks: 2, 3, 1, 1, 1 |
-| Database | PASS | packages stored: 40; search time: 3.5 ms |
-| Memory | PASS | peak memory: 512 MB; limit: 1024 MB |
+| Database | PASS | packages stored: 40; search time: 3.2 ms |
+| Memory | PASS | peak memory: 513 MB; limit: 1024 MB |
 
 ## Warnings
 
