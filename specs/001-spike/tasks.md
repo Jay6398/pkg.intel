@@ -127,12 +127,13 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ### Tests for User Story 4
 
-- [ ] T028 [P] [US4] Write tests in `spike/tests/test_check_memory.py` for the pass rule just under, at and over the limit, for the warning at 900 MB or more, and for a measuring process that fails
+- [X] T028 [P] [US4] Write tests in `spike/tests/test_check_memory.py` for the pass rule just under, at and over the limit, for the warning at 900 MB or more, and for a measuring process that fails
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] Create `spike/check_memory.py`: start a separate Python process that loads the model, embeds one text and reports its own peak memory, then apply the pass rule, warn at 900 MB or more, and end with PASS or FAIL
-- [ ] T030 [US4] Run `python -m spike.check_memory` three times and confirm that the results are within 10% of each other
+- [X] T029 [US4] Create `spike/check_memory.py`: start a separate Python process that loads the model, embeds one text and reports its own peak memory, then apply the pass rule, warn at 900 MB or more, and end with PASS or FAIL
+- [X] T030 [US4] Run `python -m spike.check_memory` three times and confirm that the results are within 10% of each other
+  - Outcome 2026-12-25: PASS, 512 to 513 MB peak working set on Windows in three runs. Peak committed memory was 992 MB (one separate measurement). A host with a 512 MB limit would be too small as things stand.
 
 **Checkpoint**: The memory needed for hosting is known
 
