@@ -600,10 +600,14 @@ Before the real build, spend one to two days on throwaway scripts in a `spike/` 
 
 | # | Experiment | Pass if | If it fails |
 |---|------------|---------|-------------|
-| 1 | **APIs:** fetch 20 PyPI and 20 npm packages (metadata and dependencies) and their OSV vulnerabilities, with polite delays. | Every call returns data, no rate-limit errors, and the fields you need exist. | Use deps.dev for the missing fields, or drop the field from v1. |
+| 1 | **APIs:** fetch 20 PyPI and 20 npm packages (metadata and dependencies) and their OSV vulnerabilities with severity, with polite delays. | Every call returns data, no rate-limit errors, and the fields you need exist. | Use deps.dev for the missing fields, or drop the field from v1. |
 | 2 | **Embedding quality:** embed those 40 summaries and run 5 test queries, such as "lightweight alternative to pandas", "Python equivalent of express", "HTTP client library", "date and time handling", "web framework". | The expected package appears in the top 5 for at least 4 of the 5 queries. | Add keywords or the first README paragraph to the embedded text, or try another model. |
 | 3 | **Memory:** load the embedding model and embed one text while watching RAM. | The API process stays under about 1 GB. | Use a smaller model, a separate embedding worker, or a host with more memory. |
-| 4 | **Database:** create a Supabase project, enable pgvector, insert the 40 rows, run one similarity query. | The query returns in well under a second, and the connection works from your machine and from GitHub Actions. | Try Neon, or run Postgres locally in Docker. |
+| 4 | **Database:** use the local Postgres with pgvector, insert the fetched packages, run one similarity query. | Every fetched package is stored, and the query returns in under a second. | Check that local Postgres is running, or try Neon or Supabase. |
+
+**Postponed (decided 2026-12-25):** testing a hosted database (Supabase or Neon), and connecting to it from GitHub Actions, is not part of the spike. Development uses local Postgres, so nothing before the scheduled jobs needs it. It must be tested, and the result recorded here, before M7 starts.
+
+**Open question for the data foundation feature:** size without dependencies can mislead. `polars` measures 4.7 MB because its main code is in a separate dependency, while `pandas` measures 41.5 MB. Decide how "lighter" (section 16) handles this.
 
 If all four pass, the project is low risk and you can start M1. If one fails, you found the problem for the price of an afternoon.
 

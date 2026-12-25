@@ -6,7 +6,7 @@ Run every command from the project root with `.venv` activated.
 |---|---|---|
 | `python -m spike.check_data` | Internet | Collects 40 packages and saves `spike/data/packages.json` |
 | `python -m spike.check_search` | Saved package data | Runs five searches |
-| `python -m spike.check_database` | Saved package data, database running | Stores 40 packages and runs one search |
+| `python -m spike.check_database` | Saved package data, database running | Stores the saved packages and runs one search |
 | `python -m spike.check_memory` | Nothing | Measures the model's peak memory |
 | `python -m spike.run_all` | Internet, database running | Runs all four and writes `spike/RESULTS.md` |
 | `python -m spike.cleanup` | Database running | Shows what would be deleted and deletes nothing |
@@ -30,6 +30,7 @@ Search quality
   "web framework"
      1. django (pypi)    0.61
      2. ...
+     first expected package: rank 1
   queries matched: 5 of 5
 PASS  Search quality
 ```

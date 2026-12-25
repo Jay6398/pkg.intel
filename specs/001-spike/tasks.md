@@ -40,7 +40,7 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 **⚠️ CRITICAL**: Finish this phase before starting any user story
 
-- [ ] T005 [P] Create `spike/config.py` with the package list, queries, expected answers, pass limits and fallbacks, copied exactly from data-model.md
+- [ ] T005 [P] Create `spike/config.py` with the package list, known vulnerable version, queries, expected answers, pass limits and fallbacks, copied exactly from data-model.md
 - [ ] T006 [P] Write tests in `spike/tests/test_config.py`: 20 unique packages per ecosystem, 5 queries, and every expected answer is in the package list
 - [ ] T007 [P] Write tests in `spike/tests/test_common.py`: result printing ends with one PASS or FAIL line, saved data can be written and read back, missing saved data names the check to run first, and a password never appears in an error message
 - [ ] T008 Create `spike/common.py` with small functions to load `.env`, turn on Windows certificates, hold a check result following data-model.md `Check result.name`, `Check result.passed`, `Check result.measurements`, `Check result.warnings`, `Check result.problem` and `Check result.fallback`, print it as in contracts/commands.md, read and write saved package data, and hide passwords in error text
@@ -61,17 +61,17 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 > Write these tests first, and check that they fail before writing the code
 
-- [ ] T011 [P] [US1] Save small, trimmed sample responses from PyPI, npm and OSV in `spike/tests/samples/`, including a deprecated npm package and a Python package with optional and system-specific dependencies
-- [ ] T012 [P] [US1] Write tests in `spike/tests/test_fetchers.py` for reading each field, counting dependencies (research.md section 3), adding up unpacked size from a small ZIP made in the test, retrying, recording HTTP 429, and handling a package that does not exist
-- [ ] T013 [P] [US1] Write tests in `spike/tests/test_check_data.py` for the pass rule: all good, an essential field missing, only an optional field missing (warning), one failed package, and one rate-limit answer
+- [ ] T011 [P] [US1] Save small, trimmed sample responses from PyPI, npm and OSV in `spike/tests/samples/`, including a deprecated npm package, a Python package with optional and system-specific dependencies, one with `null` dependencies, one owned by an organization with no people, a PyPI project status, and an OSV batch answer with its severity details
+- [ ] T012 [P] [US1] Write tests in `spike/tests/test_fetchers.py` for reading each field, counting dependencies including `null` with and without a wheel (research.md section 3), choosing the Linux wheel before the universal one, adding up unpacked size from the end of a small ZIP made in the test, reading severity and further OSV pages, retrying, recording HTTP 429, and handling a package that does not exist
+- [ ] T013 [P] [US1] Write tests in `spike/tests/test_check_data.py` for the pass rule: all good, an essential field missing, only an optional field missing (warning), one failed package, one rate-limit answer, and no severity for the known vulnerable version. Also test that a failed package keeps its earlier saved copy
 
 ### Implementation for User Story 1
 
 - [ ] T014 [US1] Create the request helper in `spike/fetchers.py` with the pause, timeout, retries, `User-Agent` and rate-limit record from research.md section 4
-- [ ] T015 [US1] Add PyPI functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers` and `Sample package.deprecated`, and record how many MB were downloaded
+- [ ] T015 [US1] Add PyPI functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers`, `Sample package.organization` and `Sample package.deprecated`, reading only the end of each wheel (research.md section 2), and record how many MB were downloaded
 - [ ] T016 [US1] Add npm functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers` and `Sample package.deprecated`
-- [ ] T017 [US1] Add the OSV batch query to `spike/fetchers.py` to fill data-model.md `Sample package.vulnerability_ids`
-- [ ] T018 [US1] Create `spike/check_data.py`: collect all packages, continue after a failure, list missing fields by package with a total for each field, save packages and failures, apply the pass rule, and end with PASS or FAIL
+- [ ] T017 [US1] Add the OSV batch query and the severity request to `spike/fetchers.py` to fill data-model.md `Sample package.vulnerabilities`, and to look up the known vulnerable version
+- [ ] T018 [US1] Create `spike/check_data.py`: collect all packages, continue after a failure, list missing fields by package with a total for each field, save packages and failures while keeping earlier copies of failed packages, look up the known vulnerable version, apply the pass rule, and end with PASS or FAIL
 - [ ] T019 [US1] Run `python -m spike.check_data`, look through `spike/data/packages.json` for wrong or surprising values, and fix any reading mistakes
 
 **Checkpoint**: Real data for the 40 packages is saved, or every gap is explained
@@ -86,11 +86,11 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ### Tests for User Story 2
 
-- [ ] T020 [P] [US2] Write tests in `spike/tests/test_check_search.py`: a match in fifth place counts, sixth place does not, 4 of 5 passes, 3 of 5 fails, and missed queries are named
+- [ ] T020 [P] [US2] Write tests in `spike/tests/test_check_search.py`: a match in fifth place counts, sixth place does not, 4 of 5 passes, 3 of 5 fails, missed queries are named, and the rank of the first expected package is correct even outside the top five
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Create `spike/check_search.py`: embed the saved packages and queries, print the ranked top five with scores, apply the pass rule, and end with PASS or FAIL
+- [ ] T021 [US2] Create `spike/check_search.py`: embed the saved packages and queries, print the ranked top five with scores and the rank of the first expected package, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
 - [ ] T022 [US2] Run `python -m spike.check_search` and record the outcome without changing the expected answers in `spike/config.py`
 
 **Checkpoint**: The main idea of the product is proven, or its weak queries are known
@@ -99,20 +99,20 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ## Phase 5: User Story 3 - Confirm the database can store and search packages (Priority: P3)
 
-**Goal**: Store the 40 packages in the `spike` schema and time one similarity search
+**Goal**: Store the saved packages in the `spike` schema and time one similarity search
 
-**Independent Test**: With saved package data and the database running, run `python -m spike.check_database` twice. Both runs show 40 packages stored and end with PASS or FAIL.
+**Independent Test**: With saved package data and the database running, run `python -m spike.check_database` twice. Both runs show the same number of packages stored and end with PASS or FAIL.
 
 ### Tests for User Story 3
 
-- [ ] T023 [P] [US3] Write tests in `spike/tests/test_check_database.py` for the pass rule (row count, five results, time limit), changing the start of the database address, and a missing address giving clear instructions
+- [ ] T023 [P] [US3] Write tests in `spike/tests/test_check_database.py` for the pass rule (row count equal to the saved packages, including fewer than 40, five results, time limit), changing the start of the database address, and a missing address giving clear instructions
 - [ ] T024 [P] [US3] Write tests in `spike/tests/test_cleanup.py`: without `--delete` nothing is deleted, and with it only the `spike` table and schema are named
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Create `spike/check_database.py`: connect, create the `spike` schema and table following data-model.md `Database table.id`, `Database table.ecosystem`, `Database table.name`, `Database table.summary` and `Database table.embedding`, insert or update the packages, time one search, apply the pass rule, and end with PASS or FAIL
+- [ ] T025 [US3] Create `spike/check_database.py`: connect, create the `spike` schema and table following data-model.md `Database table.id`, `Database table.ecosystem`, `Database table.name`, `Database table.summary` and `Database table.embedding`, remove rows for packages that are no longer saved, insert or update the packages, time one search, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
 - [ ] T026 [US3] Create `spike/cleanup.py`: show what would be deleted by default, and with `--delete` drop the known table and then the schema only if it is empty
-- [ ] T027 [US3] Run `python -m spike.check_database` twice and confirm there are still 40 rows and that the list of tables outside the `spike` schema is the same before and after, then run `python -m spike.cleanup` without `--delete` and confirm nothing was removed
+- [ ] T027 [US3] Run `python -m spike.check_database` twice and confirm the number of rows stays equal to the number of saved packages and that the list of tables outside the `spike` schema is the same before and after, then run `python -m spike.cleanup` without `--delete` and confirm nothing was removed
 
 **Checkpoint**: The database is proven, and the test data can be seen in pgAdmin
 
@@ -163,7 +163,7 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 - [ ] T034 Run `python -m pytest spike` with every test passing, and confirm that no test uses the internet or database
 - [ ] T035 Try the failure cases in `specs/001-spike/quickstart.md` step 6, and confirm that messages are clear and never show the password
 - [ ] T036 [P] Check `spike/*.py` against the constitution: functions under about 50 lines, comments on non-obvious parts, and outside calls only in `spike/fetchers.py`
-- [ ] T037 Record the spike results and any changed decision in sections 15 and 16 of `docs/Package-Intelligence-Project.md`, including the download size of PyPI packages for feature 2
+- [ ] T037 Record the spike results and any changed decision in sections 15 and 16 of `docs/Package-Intelligence-Project.md`, including the download size of PyPI packages and the `polars` size question for feature 2
 
 ---
 

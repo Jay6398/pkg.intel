@@ -56,7 +56,7 @@ Expected: four results, an overall result, and an updated `spike/RESULTS.md`.
 | Try this | Expected |
 |---|---|
 | Stop the database, then run `check_database` | FAIL with instructions, and no password shown |
-| Run `check_database` twice | Still 40 packages, no duplicates |
+| Run `check_database` twice | The same number of packages, no duplicates |
 | Rename `spike/data/packages.json`, then run `check_search` | A message saying to run `check_data` first |
 
 ## 7. Look at the data

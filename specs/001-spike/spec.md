@@ -23,6 +23,15 @@ spike/RESULTS.md."
 - Q: What should happen to the 40 test packages in the database after the check finishes? → A: Keep
   them in a separate area called `spike`, and provide a simple command that deletes that area.
 
+### Session 2026-12-25 (review against the live sources)
+
+- Q: Is a vulnerability's ID enough? → A: No. Severity is needed too, because the risk score uses it.
+  One known vulnerable version is checked as well, because few current versions have vulnerabilities.
+- Q: What if a package has an owning organization but no listed people? → A: Save the organization. The
+  maintainers field is missing only when both are absent.
+- Q: Should one package that could not be collected also fail the database check? → A: No. The database
+  check judges only the packages that were saved.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user in every story is the developer, who must decide whether the project is safe to build as
@@ -49,6 +58,8 @@ fields per source, and PASS or FAIL.
    reports which package and source failed, continues with the rest, and prints FAIL.
 4. **Given** the check has completed, **When** the developer runs another check, **Then** the collected
    package data is reused without contacting the sources again.
+5. **Given** good data was saved earlier, **When** a later run cannot collect a package, **Then** the
+   failure is reported and the earlier copy of that package is kept.
 
 ---
 
@@ -66,7 +77,8 @@ each query, whether an expected package was found, and PASS or FAIL.
 **Acceptance Scenarios**:
 
 1. **Given** saved package data, **When** the check runs, **Then** each query shows its top five
-   packages in ranked order with a similarity score.
+   packages in ranked order with a similarity score, and the rank of the first expected package among
+   all saved packages.
 2. **Given** an expected package is in the top five for at least four of the five queries, **When** the
    check finishes, **Then** it prints PASS.
 3. **Given** expected packages are found for three queries or fewer, **When** the check finishes,
@@ -87,14 +99,14 @@ packages stored, the search results, the time taken, and PASS or FAIL.
 
 **Acceptance Scenarios**:
 
-1. **Given** the database is running, **When** the check runs, **Then** it stores all 40 packages, runs
+1. **Given** the database is running, **When** the check runs, **Then** it stores every saved package, runs
    one similarity search, and prints the results and time taken.
 2. **Given** the check has already run once, **When** it runs again, **Then** no duplicate packages are
    stored and no other data in the database is changed.
 3. **Given** the database is stopped or its address is missing, **When** the check runs, **Then** it
    prints FAIL with a plain explanation of what to fix and never shows the password.
-4. **Given** the check has finished, **When** the developer opens the database, **Then** the 40 packages
-   are visible in the `spike` area.
+4. **Given** the check has finished, **When** the developer opens the database, **Then** the stored
+   packages are visible in the `spike` area.
 5. **Given** the `spike` area exists, **When** the developer runs the cleanup command, **Then** it lists
    what would be deleted and deletes nothing until the developer confirms with an explicit option.
 
@@ -146,6 +158,10 @@ answer, and the results document contains the same information.
   search.
 - A source is slow or limits requests: wait briefly, retry a small number of times, then report it.
 - A package has no known vulnerabilities: this is a valid answer, not a missing field.
+- A vulnerability has no severity: report a warning.
+- A source gives an empty value to mean "no dependencies": count it as zero, not as a missing field.
+- Fewer than 40 packages were saved: the search and database checks use what is there and show a warning
+  with the number.
 - A package has no dependencies, or only optional or development ones: its count is zero, which is a
   valid answer, not a missing field.
 - The search model cannot be downloaded: print FAIL with a plain explanation of the cause.
@@ -160,18 +176,21 @@ answer, and the results document contains the same information.
 - **FR-001**: The check MUST collect data for a fixed, written list of 20 PyPI and 20 npm packages that
   includes an expected answer for each of the five test queries.
 - **FR-002**: For each package, the check MUST look for: name, latest version, summary, keywords,
-  unpacked size, direct dependencies, maintainers, last release date, deprecation status and known
-  vulnerabilities. Unpacked size means the size of the package's own files once unpacked, in MB,
+  unpacked size, direct dependencies, maintainers (people or an owning organization), last release date,
+  deprecation status and known vulnerabilities with their severity. Unpacked size means the size of the package's own files once unpacked, in MB,
   without its dependencies, measured the same way for both ecosystems. Direct dependencies means only
   those a normal install always brings in, not optional or development ones.
 - **FR-003**: The check MUST report every missing field by package and ecosystem, plus a total for each
   field.
 - **FR-004**: The check MUST pass only if every request succeeds, no source reports a rate limit, and
   name, latest version, summary, direct dependencies and last release date are present for all 40
-  packages. Other missing fields MUST be reported as warnings.
+  packages, and FR-023 is met. Other missing fields MUST be reported as warnings.
 - **FR-005**: The check MUST pause between requests and retry failed requests a limited number of times.
 - **FR-006**: The check MUST save the collected data so that the other checks can reuse it. The saved
   data contains maintainers' account names, so it MUST stay out of Git. Tests use small separate samples.
+  If a package cannot be collected, its earlier saved copy, if any, MUST be kept.
+- **FR-023**: The check MUST also look up one fixed, older package version known to be vulnerable, separately from
+  the 40 sample packages, and MUST find at least one vulnerability with a severity for it.
 
 **Search quality check**
 
@@ -180,16 +199,17 @@ answer, and the results document contains the same information.
   equivalent of express", "HTTP client library", "date and time handling" and "web framework".
 - **FR-009**: The expected packages for each query MUST be written down before the check is first run.
 - **FR-010**: The check MUST pass only if an expected package is in the top five results for at least
-  four of the five queries.
+  four of the five queries. It MUST also print the rank of the first expected package for each query.
+  This rank is for information and does not change the result.
 
 **Database check**
 
 - **FR-011**: The check MUST read the database address from the private settings file and MUST NOT print
   the password.
-- **FR-012**: The check MUST store the 40 packages in a separate area called `spike`, keep them there
+- **FR-012**: The check MUST store every saved package in a separate area called `spike`, keep them there
   after it finishes, and MUST NOT change any other data.
 - **FR-013**: The check MUST give the same stored result when run more than once.
-- **FR-014**: The check MUST pass only if all 40 packages are stored and one similarity search returns
+- **FR-014**: The check MUST pass only if every saved package is stored and one similarity search returns
   five ranked results in under one second. The time covers only the search in the database, not
   preparing the query text.
 - **FR-022**: A separate cleanup command MUST delete the `spike` area and nothing else. By default it
@@ -239,7 +259,8 @@ answer, and the results document contains the same information.
 - The search model being tested is `all-MiniLM-L6-v2`, and the database is PostgreSQL with pgvector.
   They are named here because testing these exact choices is the purpose of the spike.
 - The local database replaces the hosted one for this spike. Testing a hosted database, and access to
-  it from scheduled jobs, is postponed until deployment.
+  it from scheduled jobs, is postponed until just before the scheduled jobs are built (milestone M7), as
+  recorded in section 15 of the project document.
 - The memory limit applies to loading the model and processing one text, not to a full web service.
 - Maintainers are taken from the package registries. GitHub is not contacted, so no token is needed.
 - The spike is throwaway code. Later features may reuse what was learned, but not depend on it.

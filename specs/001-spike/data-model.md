@@ -10,18 +10,24 @@ Saved in `spike/data/packages.json`, one entry per package.
 | `name` | text | Yes | |
 | `version` | text | Yes | Latest version |
 | `summary` | text | Yes | Empty counts as missing |
-| `dependencies` | list of names | Yes | An empty list is valid |
+| `dependencies` | list of names | Yes | An empty list is valid. PyPI `null` is saved as an empty list if the release has a wheel |
 | `last_release` | date | Yes | |
 | `keywords` | list of text | No | Empty counts as missing, warning only |
 | `unpacked_size_mb` | number | No | 1 MB is 1,048,576 bytes |
-| `maintainers` | list of names | No | |
+| `maintainers` | list of names | No | People |
+| `organization` | text | No | PyPI only. Maintainers are missing only when there are no people and no organization |
 | `deprecated` | yes or no | No | |
-| `vulnerability_ids` | list of text | No | An empty list is valid |
+| `vulnerabilities` | list of `id` and `severity` | No | An empty list is valid. A missing severity is a warning |
 
 A value that could not be found is saved as `null`, so "missing" and "none" stay different.
 
 If a package cannot be collected at all, it is saved in a separate `failures` list with its ecosystem,
-name, source and reason.
+name, source and reason. If an earlier run saved that package, the earlier copy is kept.
+
+## Known vulnerable version
+
+`requests` 2.19.0 from PyPI. It is looked up only in OSV, to prove that vulnerabilities and their severity
+can be read. It is not saved as a sample package.
 
 ## Fixed package list
 
@@ -34,7 +40,9 @@ name, source and reason.
 
 ## Test queries and expected answers
 
-A query succeeds if **any** expected package is in the top five.
+A query succeeds if **any** expected package is in the top five. The rank of the first expected package is
+also shown. It does not change the result, but it matters: three queries have 6 or 7 expected packages, so
+random results would pass this check about 12% of the time.
 
 | Query | Expected packages |
 |---|---|
@@ -71,9 +79,9 @@ Schema `spike`, table `sample_package`:
 
 | Check | Passes when |
 |---|---|
-| Package data | No failures, no rate-limit answers, and no essential field missing in any of the 40 |
+| Package data | No failures, no rate-limit answers, no essential field missing in any of the 40, and the known vulnerable version returns at least one vulnerability with a severity |
 | Search quality | At least 4 of 5 queries succeed |
-| Database | 40 rows are stored, and one search returns 5 ranked rows in under 1 second |
+| Database | The number of rows equals the number of saved packages, and one search returns 5 ranked rows in under 1 second |
 | Memory | Peak is under 1,024 MB. A peak of 900 MB or more passes with a warning |
 | Overall | All four pass |
 

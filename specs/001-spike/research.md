@@ -1,6 +1,7 @@
 # Research: Feasibility Spike
 
-Findings marked **Checked** were confirmed against the live services on 2026-12-23.
+Findings marked **Checked** were confirmed against the live services on 2026-12-23. Sections 1 to 3 were
+checked again for all 40 packages on 2026-12-25 and corrected.
 
 ## 1. Where each field comes from
 
@@ -13,10 +14,10 @@ Findings marked **Checked** were confirmed against the live services on 2026-12-
 | Keywords | `info.keywords` (often empty) | `keywords` |
 | Unpacked size | Added up from the package file, see 2 | `dist.unpackedSize` |
 | Dependencies | `info.requires_dist`, filtered, see 3 | `dependencies`, filtered, see 3 |
-| Maintainers | `ownership.roles` | `maintainers` |
+| Maintainers | `ownership.roles`, plus `ownership.organization` | `maintainers` |
 | Last release | Upload time of the latest version's files | `time[<version>]` |
-| Deprecated | Classifier `Development Status :: 7 - Inactive`, or yanked | `deprecated` message |
-| Vulnerabilities | OSV batch query, by name and version | OSV batch query, by name and version |
+| Deprecated | Project status `deprecated` or `archived`, classifier `Development Status :: 7 - Inactive`, or yanked | `deprecated` message |
+| Vulnerabilities | OSV batch query, then severity by ID | OSV batch query, then severity by ID |
 
 **Rationale**: **Checked.** One request per package gives almost everything. pandas and fastapi both
 had empty `keywords`, `author` and `maintainer` on PyPI, but `ownership` listed the owners. OSV
@@ -26,34 +27,54 @@ package.
 **Alternatives considered**: deps.dev (kept as the fallback for missing fields), GitHub (needs a token,
 out of scope).
 
-**Limit to record**: PyPI has no strong "deprecated" flag, so this field is less reliable there.
+**Organizations**: **Checked.** `flask`, `django` and `click` list an organization but no people. Later, the
+risk score must not treat that as "no maintainers".
+
+**Severity**: **Checked.** The batch query (`/v1/querybatch`) returns only IDs and dates. One request per ID
+to `/v1/vulns/<id>` returns `severity` (a CVSS code) and often a word such as `MODERATE` in
+`database_specific.severity`. Save the word if there is one, otherwise the CVSS code. If the batch answer
+has a `next_page_token`, ask for the next page. Only 2 of the 40 packages had a vulnerability, so
+`requests` 2.19.0 is looked up too.
+
+**PyPI project status**: **Checked.** It is not in `/pypi/<name>/json`. It needs one small extra request to
+`/simple/<name>/` with the header `Accept: application/vnd.pypi.simple.v1+json`, under `project-status`.
+
+**Limit to record**: PyPI maintainers must set the project status themselves, so an abandoned package can
+still say `active` (`nose` does). This field is less reliable on PyPI than on npm.
 
 ## 2. Unpacked size for PyPI
 
-**Decision**: Download one wheel per package into memory, read the ZIP file list, and add up the
-unpacked sizes. Prefer a universal wheel, then one for Python 3.12 on 64-bit Linux. The files are never
-extracted or run. If there is no wheel, report the size as missing.
+**Decision**: Choose one wheel per package, download only its last 1 MB into memory, read the ZIP file list
+stored there with Python's `zipfile`, and add up the unpacked sizes. Prefer a wheel for Python 3.12 on
+64-bit Linux, then a universal wheel, which is the order `pip` uses. The files are never extracted or run.
+If there is no wheel, or the list does not fit in the last 1 MB, report the size as missing.
 
 **Rationale**: **Checked.** PyPI only publishes the compressed size, while npm publishes
-`unpackedSize`. A wheel is a ZIP file, and its list already contains unpacked sizes.
+`unpackedSize`. A wheel is a ZIP file, and the list at its end already contains unpacked sizes. Reading the
+end worked for all 20 PyPI packages. The order matters: `aiohttp` is 6.8 MB for Linux but 1.0 MB as a
+universal wheel, and `sqlalchemy` is 17.4 MB against 8.3 MB.
 
 **Alternatives considered**: compressed size (not comparable with npm), installing each package (slow,
 and runs unknown code).
 
-**To watch**: this download would be heavy for 1,500 packages. The results should record how much was
-downloaded, because feature 2 needs to know.
+**To watch**: whole wheels would be about 70 MB for these 20 packages. The results should still record how
+much was downloaded, because feature 2 needs to know.
+
+**Limit to record**: size without dependencies can mislead. `polars` measures 4.7 MB because its main code is
+in a separate dependency, while `pandas` measures 41.5 MB. Feature 2 must decide how "lighter" handles this.
 
 ## 3. Counting direct dependencies
 
 **Decision**
 
 - **PyPI**: leave out lines that need an `extra`. Keep a line with a condition only if it applies to
-  Python 3.12 on 64-bit Linux. Count each name once.
+  Python 3.12 on 64-bit Linux. Count each name once. If `requires_dist` is `null` and the release has a
+  wheel, there are no dependencies. Without a wheel, the value is unknown and counts as missing.
 - **npm**: count `dependencies` and required `peerDependencies`. Leave out `optionalDependencies`,
   `devDependencies` and optional peers.
 
 **Rationale**: **Checked** for PyPI: pandas lists `numpy` twice for different Python versions, `tzdata`
-only for Windows, and many test extras. A fixed reference system gives the same answer on every
+only for Windows, and many test extras. `numpy` and `click` return `null`. A fixed reference system gives the same answer on every
 computer. Current npm versions install required peers automatically, so the spec's definition of "a
 normal install" includes them.
 
