@@ -1,0 +1,24 @@
+{
+  "info": {
+    "name": "pandas", "version": "3.1.2", "summary": "Data structures for data analysis",
+    "keywords": "data, analysis", "classifiers": [], "yanked": false,
+    "requires_dist": [
+      "numpy>=1.26; python_version < \"3.14\"",
+      "numpy>=2.3; python_version >= \"3.14\"",
+      "python-dateutil>=2.8",
+      "tzdata; sys_platform == \"win32\"",
+      "pytest>=8; extra == \"test\""
+    ]
+  },
+  "urls": [
+    {"filename": "pandas-3.1.2-py3-none-any.whl", "packagetype": "bdist_wheel",
+     "url": "https://files.example/any.whl", "size": 100, "upload_time": "2026-11-30T10:00:00"},
+    {"filename": "pandas-3.1.2-cp312-cp312-manylinux_2_28_x86_64.whl", "packagetype": "bdist_wheel",
+     "url": "https://files.example/linux.whl", "size": 100, "upload_time": "2026-11-30T11:00:00"},
+    {"filename": "pandas-3.1.2.tar.gz", "packagetype": "sdist",
+     "url": "https://files.example/source.tar.gz", "size": 100, "upload_time": "2026-11-30T09:00:00"}
+  ],
+  "ownership": {"organization": null, "roles": [
+    {"role": "Owner", "user": "alice"}, {"role": "Maintainer", "user": "bob"}
+  ]}
+}

@@ -1,0 +1,4 @@
+{"results": [
+  {"vulns": [{"id": "GHSA-word", "modified": "2026-01-01T00:00:00Z"}], "next_page_token": "page2"},
+  {}
+]}

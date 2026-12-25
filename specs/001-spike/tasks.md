@@ -27,10 +27,10 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 **Purpose**: Prepare the folder, libraries and settings
 
-- [ ] T001 Create `spike/__init__.py`, `spike/tests/__init__.py`, `spike/data/` and `spike/tests/samples/`, and ignore `spike/data/packages.json` in `.gitignore`
-- [ ] T002 Write `spike/requirements.txt` with exact versions of the libraries in plan.md, each released at least two weeks ago (research.md section 10)
-- [ ] T003 Install `spike/requirements.txt` into `.venv` with `PIP_CACHE_DIR` on D: (quickstart.md step 1), and confirm that every library imports
-- [ ] T004 [P] Add an optional `HF_HOME` line with a comment to `.env.example`, and add `HF_HOME=D:/pkg-intel/hf-cache` to the private `.env` without showing or changing its other lines
+- [X] T001 Create `spike/__init__.py`, `spike/tests/__init__.py`, `spike/data/` and `spike/tests/samples/`, and ignore `spike/data/packages.json` in `.gitignore`
+- [X] T002 Write `spike/requirements.txt` with exact versions of the libraries in plan.md, each released at least two weeks ago (research.md section 10)
+- [X] T003 Install `spike/requirements.txt` into `.venv` with `PIP_CACHE_DIR` on D: (quickstart.md step 1), and confirm that every library imports
+- [X] T004 [P] Add an optional `HF_HOME` line with a comment to `.env.example`, and add `HF_HOME=D:/pkg-intel/hf-cache` to the private `.env` without showing or changing its other lines
 
 ---
 
@@ -40,12 +40,12 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 **⚠️ CRITICAL**: Finish this phase before starting any user story
 
-- [ ] T005 [P] Create `spike/config.py` with the package list, known vulnerable version, queries, expected answers, pass limits and fallbacks, copied exactly from data-model.md
-- [ ] T006 [P] Write tests in `spike/tests/test_config.py`: 20 unique packages per ecosystem, 5 queries, and every expected answer is in the package list
-- [ ] T007 [P] Write tests in `spike/tests/test_common.py`: result printing ends with one PASS or FAIL line, saved data can be written and read back, missing saved data names the check to run first, and a password never appears in an error message
-- [ ] T008 Create `spike/common.py` with small functions to load `.env`, turn on Windows certificates, hold a check result following data-model.md `Check result.name`, `Check result.passed`, `Check result.measurements`, `Check result.warnings`, `Check result.problem` and `Check result.fallback`, print it as in contracts/commands.md, read and write saved package data, and hide passwords in error text
-- [ ] T009 [P] Write tests in `spike/tests/test_embeddings.py` for building the text of a package from its name, summary and keywords, including empty values, and for ranking by similarity using small made-up vectors
-- [ ] T010 Create `spike/embeddings.py` with functions to build package text, load `all-MiniLM-L6-v2`, embed texts, and rank packages by cosine similarity, with a plain-English error if the model cannot be downloaded
+- [X] T005 [P] Create `spike/config.py` with the package list, known vulnerable version, queries, expected answers, pass limits and fallbacks, copied exactly from data-model.md
+- [X] T006 [P] Write tests in `spike/tests/test_config.py`: 20 unique packages per ecosystem, 5 queries, and every expected answer is in the package list
+- [X] T007 [P] Write tests in `spike/tests/test_common.py`: result printing ends with one PASS or FAIL line, saved data can be written and read back, missing saved data names the check to run first, and a password never appears in an error message
+- [X] T008 Create `spike/common.py` with small functions to load `.env`, turn on Windows certificates, hold a check result following data-model.md `Check result.name`, `Check result.passed`, `Check result.measurements`, `Check result.warnings`, `Check result.problem` and `Check result.fallback`, print it as in contracts/commands.md, read and write saved package data, and hide passwords in error text
+- [X] T009 [P] Write tests in `spike/tests/test_embeddings.py` for building the text of a package from its name, summary and keywords, including empty values, and for ranking by similarity using small made-up vectors
+- [X] T010 Create `spike/embeddings.py` with functions to build package text, load `all-MiniLM-L6-v2`, embed texts, and rank packages by cosine similarity, with a plain-English error if the model cannot be downloaded
 
 **Checkpoint**: The shared tests pass, and user stories can start
 
@@ -61,18 +61,18 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 > Write these tests first, and check that they fail before writing the code
 
-- [ ] T011 [P] [US1] Save small, trimmed sample responses from PyPI, npm and OSV in `spike/tests/samples/`, including a deprecated npm package, a Python package with optional and system-specific dependencies, one with `null` dependencies, one owned by an organization with no people, a PyPI project status, and an OSV batch answer with its severity details
-- [ ] T012 [P] [US1] Write tests in `spike/tests/test_fetchers.py` for reading each field, counting dependencies including `null` with and without a wheel (research.md section 3), choosing the Linux wheel before the universal one, adding up unpacked size from the end of a small ZIP made in the test, reading severity and further OSV pages, retrying, recording HTTP 429, and handling a package that does not exist
-- [ ] T013 [P] [US1] Write tests in `spike/tests/test_check_data.py` for the pass rule: all good, an essential field missing, only an optional field missing (warning), one failed package, one rate-limit answer, and no severity for the known vulnerable version. Also test that a failed package keeps its earlier saved copy
+- [X] T011 [P] [US1] Save small, trimmed sample responses from PyPI, npm and OSV in `spike/tests/samples/`, including a deprecated npm package, a Python package with optional and system-specific dependencies, one with `null` dependencies, one owned by an organization with no people, a PyPI project status, and an OSV batch answer with its severity details
+- [X] T012 [P] [US1] Write tests in `spike/tests/test_fetchers.py` for reading each field, counting dependencies including `null` with and without a wheel (research.md section 3), choosing the Linux wheel before the universal one, adding up unpacked size from the end of a small ZIP made in the test, reading severity and further OSV pages, retrying, recording HTTP 429, and handling a package that does not exist
+- [X] T013 [P] [US1] Write tests in `spike/tests/test_check_data.py` for the pass rule: all good, an essential field missing, only an optional field missing (warning), one failed package, one rate-limit answer, and no severity for the known vulnerable version. Also test that a failed package keeps its earlier saved copy
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Create the request helper in `spike/fetchers.py` with the pause, timeout, retries, `User-Agent` and rate-limit record from research.md section 4
-- [ ] T015 [US1] Add PyPI functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers`, `Sample package.organization` and `Sample package.deprecated`, reading only the end of each wheel (research.md section 2), and record how many MB were downloaded
-- [ ] T016 [US1] Add npm functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers` and `Sample package.deprecated`
-- [ ] T017 [US1] Add the OSV batch query and the severity request to `spike/fetchers.py` to fill data-model.md `Sample package.vulnerabilities`, and to look up the known vulnerable version
-- [ ] T018 [US1] Create `spike/check_data.py`: collect all packages, continue after a failure, list missing fields by package with a total for each field, save packages and failures while keeping earlier copies of failed packages, look up the known vulnerable version, apply the pass rule, and end with PASS or FAIL
-- [ ] T019 [US1] Run `python -m spike.check_data`, look through `spike/data/packages.json` for wrong or surprising values, and fix any reading mistakes
+- [X] T014 [US1] Create the request helper in `spike/fetchers.py` with the pause, timeout, retries, `User-Agent` and rate-limit record from research.md section 4
+- [X] T015 [US1] Add PyPI functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers`, `Sample package.organization` and `Sample package.deprecated`, reading only the end of each wheel (research.md section 2), and record how many MB were downloaded
+- [X] T016 [US1] Add npm functions to `spike/fetchers.py` that return a package following data-model.md `Sample package.ecosystem`, `Sample package.name`, `Sample package.version`, `Sample package.summary`, `Sample package.dependencies`, `Sample package.last_release`, `Sample package.keywords`, `Sample package.unpacked_size_mb`, `Sample package.maintainers` and `Sample package.deprecated`
+- [X] T017 [US1] Add the OSV batch query and the severity request to `spike/fetchers.py` to fill data-model.md `Sample package.vulnerabilities`, and to look up the known vulnerable version
+- [X] T018 [US1] Create `spike/check_data.py`: collect all packages, continue after a failure, list missing fields by package with a total for each field, save packages and failures while keeping earlier copies of failed packages, look up the known vulnerable version, apply the pass rule, and end with PASS or FAIL
+- [X] T019 [US1] Run `python -m spike.check_data`, look through `spike/data/packages.json` for wrong or surprising values, and fix any reading mistakes
 
 **Checkpoint**: Real data for the 40 packages is saved, or every gap is explained
 

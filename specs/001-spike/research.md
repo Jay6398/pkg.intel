@@ -54,6 +54,9 @@ If there is no wheel, or the list does not fit in the last 1 MB, report the size
 end worked for all 20 PyPI packages. The order matters: `aiohttp` is 6.8 MB for Linux but 1.0 MB as a
 universal wheel, and `sqlalchemy` is 17.4 MB against 8.3 MB.
 
+**Range requests**: **Checked** on 2026-12-25. PyPI answers HTTP 416 when asked for "the last 1 MB" of a
+file smaller than that, so the start position is worked out from the file size.
+
 **Alternatives considered**: compressed size (not comparable with npm), installing each package (slow,
 and runs unknown code).
 

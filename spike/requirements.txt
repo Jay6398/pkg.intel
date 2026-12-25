@@ -1,0 +1,14 @@
+# Exact versions, used only by the spike. Each was at least two weeks old on 2026-12-25.
+requests==2.34.2
+packaging==26.4
+sentence-transformers==6.3.0
+# Installed by sentence-transformers; pinned so repeat installs match
+torch==2.15.0
+transformers==5.26.0
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+python-dotenv==1.2.4
+truststore==0.10.5
+psutil==7.2.2
+pytest==9.2.0
