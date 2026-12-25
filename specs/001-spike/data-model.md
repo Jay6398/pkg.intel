@@ -2,7 +2,7 @@
 
 ## Sample package
 
-Saved in `spike/data/packages.json`, one entry per package.
+Saved in `src/spike/data/packages.json`, one entry per package.
 
 | Field | Type | Essential | Notes |
 |---|---|---|---|

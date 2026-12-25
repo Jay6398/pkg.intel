@@ -1,4 +1,4 @@
-from spike import config
+from src.spike import config
 
 
 def test_twenty_unique_packages_per_ecosystem():

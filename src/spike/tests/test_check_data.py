@@ -1,4 +1,4 @@
-from spike import check_data, config, fetchers
+from src.spike import check_data, config, fetchers
 
 
 def package(name="a", **changes):

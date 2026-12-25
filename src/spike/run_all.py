@@ -1,8 +1,8 @@
-"""Runs all four checks, prints a summary and writes spike/RESULTS.md."""
+"""Runs all four checks, prints a summary and writes src/spike/RESULTS.md."""
 import time
 from datetime import datetime
 
-from spike import check_data, check_database, check_memory, check_search, common, config
+from src.spike import check_data, check_database, check_memory, check_search, common, config
 
 RESULTS_PATH = common.SPIKE_DIR / "RESULTS.md"
 CHECKS = [
@@ -57,7 +57,7 @@ def results_markdown(results, when, seconds):
     lines = [
         "# Spike results",
         "",
-        "Written by `python -m spike.run_all`. Each full run replaces this file.",
+        "Written by `python -m src.spike.run_all`. Each full run replaces this file.",
         "",
         f"- Date: {when:%Y-%m-%d %H:%M}",
         f"- Run time: {seconds / 60:.1f} minutes",

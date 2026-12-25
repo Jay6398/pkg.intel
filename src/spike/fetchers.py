@@ -7,7 +7,7 @@ import zipfile
 import requests
 from packaging.requirements import InvalidRequirement, Requirement
 
-from spike import config
+from src.spike import config
 
 TAIL_BYTES = 1024 * 1024
 MB = 1024 * 1024

@@ -1,5 +1,5 @@
 """Check 1: does the data we need exist for 20 PyPI and 20 npm packages?"""
-from spike import common, config, fetchers
+from src.spike import common, config, fetchers
 
 NAME = "Package data"
 # What can go wrong while reading one package: a failed request or an unexpected answer.

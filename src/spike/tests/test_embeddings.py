@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from spike import embeddings
+from src.spike import embeddings
 
 
 def test_text_has_name_summary_and_keywords():

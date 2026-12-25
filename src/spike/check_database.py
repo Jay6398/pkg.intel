@@ -9,7 +9,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
-from spike import common, config, embeddings
+from src.spike import common, config, embeddings
 
 NAME = "Database"
 SCHEMA = "spike"  # a schema is a named folder inside a database
@@ -108,7 +108,7 @@ def run(path=common.DATA_PATH):
         engine = common.make_engine()
         model = embeddings.load_model()
     except common.MissingDataError as error:
-        return failed(str(error), "Run `python -m spike.check_data`, then this check again.")
+        return failed(str(error), "Run `python -m src.spike.check_data`, then this check again.")
     except (ValueError, embeddings.ModelError) as error:
         return failed(str(error), "Fix the cause above, then run this check again.")
     query = next(iter(config.QUERIES))
