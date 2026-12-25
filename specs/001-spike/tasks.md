@@ -147,12 +147,12 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ### Tests for User Story 5
 
-- [ ] T031 [P] [US5] Write tests in `spike/tests/test_run_all.py` with stand-in checks: all pass, one fails but the rest still run, one crashes but the rest still run, and the results text has the date, measurements and next steps
+- [X] T031 [P] [US5] Write tests in `spike/tests/test_run_all.py` with stand-in checks: all pass, one fails but the rest still run, one crashes but the rest still run, and the results text has the date, measurements and next steps
 
 ### Implementation for User Story 5
 
-- [ ] T032 [US5] Create `spike/run_all.py`: run the four checks in order, continue after a failure or crash, print the summary from contracts/commands.md, and write `spike/RESULTS.md`
-- [ ] T033 [US5] Run `python -m spike.run_all`, confirm it takes under 10 minutes, and check that `spike/RESULTS.md` matches the terminal
+- [X] T032 [US5] Create `spike/run_all.py`: run the four checks in order, continue after a failure or crash, print the summary from contracts/commands.md, and write `spike/RESULTS.md`
+- [X] T033 [US5] Run `python -m spike.run_all`, confirm it takes under 10 minutes, and check that `spike/RESULTS.md` matches the terminal
 
 **Checkpoint**: All four risks have a recorded answer
 

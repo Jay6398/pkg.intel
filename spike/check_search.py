@@ -18,9 +18,10 @@ def failed(problem, next_step):
 
 def judge(results, package_count):
     """Apply the pass rule. `results` maps each query to all package names, best first."""
-    missed = []
+    missed, ranks = [], []
     for query, ranked_names in results.items():
         rank = first_expected_rank(ranked_names, config.QUERIES[query])
+        ranks.append(str(rank or "not found"))
         if rank is None or rank > config.TOP_N:
             missed.append(f'"{query}"')
     matched = len(results) - len(missed)
@@ -32,7 +33,10 @@ def judge(results, package_count):
     return common.CheckResult(
         name=NAME,
         passed=passed,
-        measurements={"queries matched": f"{matched} of {len(results)}"},
+        measurements={
+            "queries matched": f"{matched} of {len(results)}",
+            "first expected ranks": ", ".join(ranks),
+        },
         warnings=warnings,
         problem="" if passed else f"no expected package for {', '.join(missed)}",
         fallback="" if passed else config.FALLBACKS[NAME],

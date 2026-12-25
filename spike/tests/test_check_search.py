@@ -69,3 +69,8 @@ def test_model_that_cannot_load_fails_plainly(monkeypatch, tmp_path):
     monkeypatch.setattr(embeddings, "load_model", broken)
     result = check_search.run(path)
     assert not result.passed and "could not be loaded" in result.problem
+
+
+def test_ranks_are_reported_as_a_measurement():
+    result = check_search.judge(results_with([2, 3, 1, 1, 6]), 40)
+    assert result.measurements["first expected ranks"] == "2, 3, 1, 1, 6"
