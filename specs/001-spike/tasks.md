@@ -86,12 +86,13 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ### Tests for User Story 2
 
-- [ ] T020 [P] [US2] Write tests in `spike/tests/test_check_search.py`: a match in fifth place counts, sixth place does not, 4 of 5 passes, 3 of 5 fails, missed queries are named, and the rank of the first expected package is correct even outside the top five
+- [X] T020 [P] [US2] Write tests in `spike/tests/test_check_search.py`: a match in fifth place counts, sixth place does not, 4 of 5 passes, 3 of 5 fails, missed queries are named, and the rank of the first expected package is correct even outside the top five
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Create `spike/check_search.py`: embed the saved packages and queries, print the ranked top five with scores and the rank of the first expected package, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
-- [ ] T022 [US2] Run `python -m spike.check_search` and record the outcome without changing the expected answers in `spike/config.py`
+- [X] T021 [US2] Create `spike/check_search.py`: embed the saved packages and queries, print the ranked top five with scores and the rank of the first expected package, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
+- [X] T022 [US2] Run `python -m spike.check_search` and record the outcome without changing the expected answers in `spike/config.py`
+  - Outcome 2026-12-25: PASS, 5 of 5 (first expected ranks 2, 3, 1, 1, 1). Weak spot: for the two "alternative to" and "equivalent of" queries, the package named in the query or an unrelated one ranks first.
 
 **Checkpoint**: The main idea of the product is proven, or its weak queries are known
 
