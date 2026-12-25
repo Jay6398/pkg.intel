@@ -1,0 +1,12 @@
+# Exact versions for the app. Each was at least two weeks old on 2026-12-25.
+requests==2.34.2
+packaging==26.4
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+pgvector==0.5.1
+# Needed by pgvector
+numpy==2.5.5
+python-dotenv==1.2.4
+truststore==0.10.5
+pytest==9.2.0

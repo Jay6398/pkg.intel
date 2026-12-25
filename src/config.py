@@ -1,0 +1,27 @@
+"""Settings for the app: addresses of the sources, limits and defaults."""
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parents[1]
+LIST_PATH = ROOT_DIR / "data" / "packages.csv"
+
+# Where the data comes from. Fixed hosts: nothing a user types can change them.
+PYPI_URL = "https://pypi.org"
+TOP_PACKAGES_URL = "https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json"
+
+# Being polite to the sources.
+USER_AGENT = "package-intelligence"
+PAUSE_SECONDS = 0.5
+TIMEOUT_SECONDS = 30
+TRIES = 3
+MAX_RETRY_AFTER_SECONDS = 60
+
+DEFAULT_LIMIT = 100  # packages loaded when no limit is given
+LIST_SIZE = 1500  # names kept in the package list
+
+# Dependencies are judged for one fixed system, so every computer gives the same answer.
+REFERENCE_SYSTEM = {
+    "python_version": "3.12", "python_full_version": "3.12.0", "sys_platform": "linux",
+    "platform_system": "Linux", "platform_machine": "x86_64", "os_name": "posix",
+    "implementation_name": "cpython", "platform_python_implementation": "CPython",
+    "extra": "",
+}

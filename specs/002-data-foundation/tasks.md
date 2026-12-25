@@ -18,19 +18,19 @@ stored data use the test database.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `src/db/`, `src/fetchers/`, `src/jobs/`, `src/tests/` and `src/tests/samples/` with `__init__.py` files, and `data/`
-- [ ] T002 Write `requirements.txt` with the exact versions in research.md and `src/spike/requirements.txt` for the libraries in plan.md (not the model libraries), plus `numpy`, which `pgvector` needs, then install it into `.venv` with `PIP_CACHE_DIR` on D:
-- [ ] T003 [P] Add `TEST_DATABASE_URL` with a placeholder and a comment to `.env.example`
-- [ ] T004 Create the `package_intel_test` database on the local server, and add its `TEST_DATABASE_URL` to `.env` without showing or changing the other lines (quickstart.md step 2)
+- [X] T001 Create `src/db/`, `src/fetchers/`, `src/jobs/`, `src/tests/` and `src/tests/samples/` with `__init__.py` files, and `data/`
+- [X] T002 Write `requirements.txt` with the exact versions in research.md and `src/spike/requirements.txt` for the libraries in plan.md (not the model libraries), plus `numpy`, which `pgvector` needs, then install it into `.venv` with `PIP_CACHE_DIR` on D:
+- [X] T003 [P] Add `TEST_DATABASE_URL` with a placeholder and a comment to `.env.example`
+- [X] T004 Create the `package_intel_test` database on the local server, and add its `TEST_DATABASE_URL` to `.env` without showing or changing the other lines (quickstart.md step 2)
 
 ## Phase 2: Foundational
 
 **⚠️ Finish before any user story.**
 
-- [ ] T005 [P] Write tests in `src/tests/test_config.py` (default limit 100, list size 1,500) and `src/tests/test_common.py` (passwords and database addresses are hidden)
-- [ ] T006 [P] Create `src/config.py` with the source addresses, request settings, reference system, default limit and list size
-- [ ] T007 Create `src/common.py` to load `.env`, use Windows certificates and describe errors without the password
-- [ ] T008 Write tests in `src/tests/test_session.py`, then create `src/db/session.py`: build an engine from `DATABASE_URL`, with plain messages when it is missing or unreadable
+- [X] T005 [P] Write tests in `src/tests/test_config.py` (default limit 100, list size 1,500) and `src/tests/test_common.py` (passwords and database addresses are hidden)
+- [X] T006 [P] Create `src/config.py` with the source addresses, request settings, reference system, default limit and list size
+- [X] T007 Create `src/common.py` to load `.env`, use Windows certificates and describe errors without the password
+- [X] T008 Write tests in `src/tests/test_session.py`, then create `src/db/session.py`: build an engine from `DATABASE_URL`, with plain messages when it is missing or unreadable
 
 ## Phase 3: User Story 1 - Create the database structure (Priority: P1) 🎯 MVP
 
@@ -38,14 +38,14 @@ stored data use the test database.
 
 **Independent Test**: Run `python -m src.jobs.setup_database` on an empty database, then again.
 
-- [ ] T009 [US1] Create `src/tests/conftest.py`: read `TEST_DATABASE_URL`, refuse any database name not ending in `_test`, fail with instructions if it is missing or stopped, run the migrations once on that address, and empty the tables before each test that uses the database fixture. Tests that do not ask for it need no database (FR-021)
-- [ ] T010 [P] [US1] Write tests in `src/tests/test_database_guard.py` for the refusal, the messages, and that migrations go to the address passed in, not to `DATABASE_URL`
-- [ ] T011 [P] [US1] Write tests in `src/tests/test_schema.py`: all 9 tables exist, the unique rules hold, deleting a package removes its own records, and running the migration again changes nothing
-- [ ] T012 [US1] Create `src/db/models.py` for `package` following data-model.md `package.ecosystem`, `package.name`, `package.size_mb`, `package.direct_dependency_count`, `package.dependents_count`, `package.is_deprecated`, `package.is_active`, `package.is_pinned`, `package.is_stub`, `package.source`, `package.embedding`, `package.latest_version`, `package.summary`, `package.last_release`, `package.added_at`, `package.updated_at`, `package.weekly_downloads` and `package.risk_score`
-- [ ] T013 [US1] Add to `src/db/models.py` the other tables, following data-model.md `package_dependency.version_range`, `package_dependency.is_dev_only`, `maintainer.is_organisation`, `package_maintainer.package_id`, `package_usage.view_count`, `ingest_run.status`, `vulnerability.osv_id`, `fetch_job.package_id`, `cleanup_run.dry_run`, `package_dependency.package_id`, `package_dependency.depends_on_id`, `maintainer.username`, `maintainer.source`, `package_maintainer.package_id`, `package_maintainer.maintainer_id`, `package_usage.package_id`, `package_usage.search_hit_count`, `package_usage.last_accessed_at`, `package_usage.first_added_at`, `ingest_run.job_name`, `ingest_run.started_at`, `ingest_run.finished_at`, `ingest_run.new_vulnerabilities`, `ingest_run.packages_updated`, `vulnerability.package_id`, `vulnerability.severity`, `vulnerability.affected_versions`, `vulnerability.fixed_version`, `vulnerability.published`, `fetch_job.ecosystem`, `fetch_job.name`, `fetch_job.status`, `fetch_job.error_message`, `fetch_job.requested_by`, `fetch_job.requested_at`, `fetch_job.finished_at`, `cleanup_run.started_at`, `cleanup_run.finished_at`, `cleanup_run.packages_deleted`, `cleanup_run.db_size_before_mb`, `cleanup_run.db_size_after_mb` and `cleanup_run.status`
-- [ ] T014 [US1] Create `alembic.ini`, `src/db/migrations/env.py` and the first migration in `src/db/migrations/versions/`, which enables `vector` and creates the tables without touching anything else. `env.py` must use the database address passed in by the caller, and read `DATABASE_URL` only when none is passed
-- [ ] T015 [US1] Write tests in `src/tests/test_setup_database.py`, then create `src/jobs/setup_database.py` (contracts/commands.md)
-- [ ] T016 [US1] Run the setup command twice and confirm the tables, and that the `spike` schema and its rows are unchanged
+- [X] T009 [US1] Create `src/tests/conftest.py`: read `TEST_DATABASE_URL`, refuse any database name not ending in `_test`, fail with instructions if it is missing or stopped, run the migrations once on that address, and empty the tables before each test that uses the database fixture. Tests that do not ask for it need no database (FR-021)
+- [X] T010 [P] [US1] Write tests in `src/tests/test_database_guard.py` for the refusal, the messages, and that migrations go to the address passed in, not to `DATABASE_URL`
+- [X] T011 [P] [US1] Write tests in `src/tests/test_schema.py`: all 9 tables exist, the unique rules hold, deleting a package removes its own records, and running the migration again changes nothing
+- [X] T012 [US1] Create `src/db/models.py` for `package` following data-model.md `package.ecosystem`, `package.name`, `package.size_mb`, `package.direct_dependency_count`, `package.dependents_count`, `package.is_deprecated`, `package.is_active`, `package.is_pinned`, `package.is_stub`, `package.source`, `package.embedding`, `package.latest_version`, `package.summary`, `package.last_release`, `package.added_at`, `package.updated_at`, `package.weekly_downloads` and `package.risk_score`
+- [X] T013 [US1] Add to `src/db/models.py` the other tables, following data-model.md `package_dependency.version_range`, `package_dependency.is_dev_only`, `maintainer.is_organisation`, `package_maintainer.package_id`, `package_usage.view_count`, `ingest_run.status`, `vulnerability.osv_id`, `fetch_job.package_id`, `cleanup_run.dry_run`, `package_dependency.package_id`, `package_dependency.depends_on_id`, `maintainer.username`, `maintainer.source`, `package_maintainer.package_id`, `package_maintainer.maintainer_id`, `package_usage.package_id`, `package_usage.search_hit_count`, `package_usage.last_accessed_at`, `package_usage.first_added_at`, `ingest_run.job_name`, `ingest_run.started_at`, `ingest_run.finished_at`, `ingest_run.new_vulnerabilities`, `ingest_run.packages_updated`, `vulnerability.package_id`, `vulnerability.severity`, `vulnerability.affected_versions`, `vulnerability.fixed_version`, `vulnerability.published`, `fetch_job.ecosystem`, `fetch_job.name`, `fetch_job.status`, `fetch_job.error_message`, `fetch_job.requested_by`, `fetch_job.requested_at`, `fetch_job.finished_at`, `cleanup_run.started_at`, `cleanup_run.finished_at`, `cleanup_run.packages_deleted`, `cleanup_run.db_size_before_mb`, `cleanup_run.db_size_after_mb` and `cleanup_run.status`
+- [X] T014 [US1] Create `alembic.ini`, `src/db/migrations/env.py` and the first migration in `src/db/migrations/versions/`, which enables `vector` and creates the tables without touching anything else. `env.py` must use the database address passed in by the caller, and read `DATABASE_URL` only when none is passed
+- [X] T015 [US1] Write tests in `src/tests/test_setup_database.py`, then create `src/jobs/setup_database.py` (contracts/commands.md)
+- [X] T016 [US1] Run the setup command twice and confirm the tables, and that the `spike` schema and its rows are unchanged
 
 ## Phase 4: User Story 2 - Load popular packages (Priority: P2)
 
