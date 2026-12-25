@@ -1,11 +1,13 @@
 """Shared helpers: settings, check results, printing and saved data."""
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import truststore
 from dotenv import load_dotenv
+from sqlalchemy import create_engine
 
 SPIKE_DIR = Path(__file__).parent
 ROOT_DIR = SPIKE_DIR.parent
@@ -62,6 +64,30 @@ def load_data(path=DATA_PATH):
             "No saved package data. Run `python -m spike.check_data` first."
         )
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def to_psycopg_url(url):
+    """Tell SQLAlchemy to use the psycopg driver, so .env can keep the standard form."""
+    return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
+
+
+def make_engine():
+    """An "engine" is SQLAlchemy's handle on a database. It connects when first used."""
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise ValueError("DATABASE_URL is not set. Add it to the .env file.")
+    try:
+        return create_engine(to_psycopg_url(url), connect_args={"connect_timeout": 5})
+    except Exception:
+        # "from None" drops the original message, which could contain the password.
+        raise ValueError("DATABASE_URL in .env is not a valid database address.") from None
+
+
+def describe_database_error(engine, error):
+    """A plain message with the server and port, never the password."""
+    first_line = (str(error).strip().splitlines() or [type(error).__name__])[0]
+    place = f"{engine.url.host}:{engine.url.port or 5432}"
+    return f"The database at {place} failed: {hide_passwords(first_line)}"
 
 
 def hide_passwords(text):

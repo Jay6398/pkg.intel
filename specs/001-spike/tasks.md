@@ -106,14 +106,14 @@ All code is in `spike/` and all tests are in `spike/tests/`, at the repository r
 
 ### Tests for User Story 3
 
-- [ ] T023 [P] [US3] Write tests in `spike/tests/test_check_database.py` for the pass rule (row count equal to the saved packages, including fewer than 40, five results, time limit), changing the start of the database address, and a missing address giving clear instructions
-- [ ] T024 [P] [US3] Write tests in `spike/tests/test_cleanup.py`: without `--delete` nothing is deleted, and with it only the `spike` table and schema are named
+- [X] T023 [P] [US3] Write tests in `spike/tests/test_check_database.py` for the pass rule (row count equal to the saved packages, including fewer than 40, five results, time limit), changing the start of the database address, and a missing address giving clear instructions
+- [X] T024 [P] [US3] Write tests in `spike/tests/test_cleanup.py`: without `--delete` nothing is deleted, and with it only the `spike` table and schema are named
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Create `spike/check_database.py`: connect, create the `spike` schema and table following data-model.md `Database table.id`, `Database table.ecosystem`, `Database table.name`, `Database table.summary` and `Database table.embedding`, remove rows for packages that are no longer saved, insert or update the packages, time one search, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
-- [ ] T026 [US3] Create `spike/cleanup.py`: show what would be deleted by default, and with `--delete` drop the known table and then the schema only if it is empty
-- [ ] T027 [US3] Run `python -m spike.check_database` twice and confirm the number of rows stays equal to the number of saved packages and that the list of tables outside the `spike` schema is the same before and after, then run `python -m spike.cleanup` without `--delete` and confirm nothing was removed
+- [X] T025 [US3] Create `spike/check_database.py`: connect, create the `spike` schema and table following data-model.md `Database table.id`, `Database table.ecosystem`, `Database table.name`, `Database table.summary` and `Database table.embedding`, remove rows for packages that are no longer saved, insert or update the packages, time one search, warn if fewer than 40 packages were saved, apply the pass rule, and end with PASS or FAIL
+- [X] T026 [US3] Create `spike/cleanup.py`: show what would be deleted by default, and with `--delete` drop the known table and then the schema only if it is empty
+- [X] T027 [US3] Run `python -m spike.check_database` twice and confirm the number of rows stays equal to the number of saved packages and that the list of tables outside the `spike` schema is the same before and after, then run `python -m spike.cleanup` without `--delete` and confirm nothing was removed
 
 **Checkpoint**: The database is proven, and the test data can be seen in pgAdmin
 
