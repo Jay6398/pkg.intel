@@ -197,3 +197,42 @@ def find_in(engine, ecosystem, name):
     with Session(engine) as session:
         return session.scalar(select(models.Package).where(
             models.Package.ecosystem == ecosystem, models.Package.name == name))
+
+
+def npm_version(dependencies, maintainers):
+    """A stand-in npm fetcher that returns these links."""
+    def fetch(name, stats, known=None):
+        return package(name, ecosystem="npm", dependencies=dependencies, maintainers=maintainers)
+    return fetch
+
+
+def links_of(engine):
+    """(dependency names, maintainer names) stored for every package."""
+    link, owner = models.PackageDependency, models.PackageMaintainer
+    with Session(engine) as session:
+        needed = session.scalars(select(models.Package.name).join(
+            link, link.depends_on_id == models.Package.id).order_by(models.Package.name))
+        people = session.scalars(select(models.Maintainer.username).join(
+            owner, owner.maintainer_id == models.Maintainer.id).order_by(models.Maintainer.username))
+        return needed.all(), people.all()
+
+
+def test_loading_npm_twice_creates_no_duplicates(engine):
+    fetchers = {"npm": npm_version({"@scope/x": "^1"}, ["ann", "bo"])}
+    ingest.run(engine, [("npm", "a")], fetchers)
+    first = counts(engine)
+    ingest.run(engine, [("npm", "a")], fetchers)
+    assert counts(engine) == first
+
+
+def test_reloading_npm_replaces_changed_links(engine):
+    ingest.run(engine, [("npm", "a")], {"npm": npm_version({"x": None}, ["ann"])})
+    ingest.run(engine, [("npm", "a")], {"npm": npm_version({"y": None}, ["bo"])})
+    assert links_of(engine) == (["y"], ["bo"])
+
+
+def test_a_failed_npm_reload_keeps_earlier_data(engine):
+    ingest.run(engine, [("npm", "broken")], {"npm": npm_version({"x": None}, ["ann"])})
+    assert ingest.run(engine, [("npm", "broken")], {"npm": npm_fetch}) == 1
+    assert links_of(engine) == (["x"], ["ann"])
+    assert find_in(engine, "npm", "broken").latest_version == "1.0"

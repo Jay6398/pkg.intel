@@ -43,8 +43,8 @@ them fail. No test loads the real model or uses the internet.
 
 **Independent test**: Load the same packages twice and compare the counts.
 
-- [ ] T014 [US2] Add npm cases to `src/tests/test_ingest.py`: a second load creates no duplicates, changed dependencies and maintainers replace the old links, and a failed reload keeps earlier data
-- [ ] T015 [US2] Run `python -m src.jobs.ingest` twice; record times, counts and failures (SC-001 to SC-003), and compare 5 npm packages with their public pages (SC-004)
+- [X] T014 [US2] Add npm cases to `src/tests/test_ingest.py`: a second load creates no duplicates, changed dependencies and maintainers replace the old links, and a failed reload keeps earlier data
+- [X] T015 [US2] Run `python -m src.jobs.ingest` twice; record times, counts and failures (SC-001 to SC-003), and compare 5 npm packages with their public pages (SC-004)
 
 **Checkpoint**: About 100 npm and 100 PyPI packages are stored and stay stable.
 

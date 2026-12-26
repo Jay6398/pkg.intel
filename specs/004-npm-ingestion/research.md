@@ -50,3 +50,20 @@ Measured against the live sources on 2026-12-26.
 - **Known limit**: "parser for JavaScript" is read as asking for npm, although it may mean the input language.
   Accepted 2026-12-26 and recorded in FR-014.
 - Two languages in one query means both ecosystems.
+
+## 7. Load results (2026-12-26)
+
+| Check | Result |
+|---|---|
+| SC-001 npm packages fully stored | 100 of 100 (PyPI: 100 of 100 as well) |
+| SC-002 time | Both ecosystems together: 6 min 2 s, then 5 min 12 s |
+| SC-003 second run | Unchanged: 735 packages (535 stubs), 936 dependency links, 374 maintainers, 617 maintainer links |
+| Gaps | 4 npm packages publish no size (`babel-cli`, `babel-preset-es2015`, `babel-preset-react`, `istanbul`) |
+
+**SC-004**, for `express`, `lodash`, `axios`, `react` and `@babel/core`:
+
+- npmjs.com refuses automated requests, so its pages were not read.
+- Versions and release dates match deps.dev for all five.
+- Dependencies match deps.dev for `express`, `lodash` and `react`. deps.dev had none yet for `axios` and
+  `@babel/core`, so those match npm's version document only.
+- Weekly downloads come from npm's only download source and have not been checked independently.
