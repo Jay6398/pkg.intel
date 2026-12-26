@@ -527,6 +527,8 @@ def risk_score(vuln, maintainers, staleness, depth, deprecated):
 `GET /blast-radius/{ecosystem}/{name}` has no level limit and counts stored packages only. npm links include
 required peer dependencies.
 
+**Search page (decided 2026-12-26).** The Streamlit page in `src/ui/` reads only through the API. `/search` results carry the last release date, and `GET /status` gives the date the data was last updated: the older of the latest package load and the latest risk check, counting partial runs but not failed ones. The theme is saved in a cookie, and the query and ecosystem are kept in the page address.
+
 ---
 
 ## 12. Ingestion and scheduling
@@ -729,6 +731,19 @@ All 735 stored packages (200 loaded, 535 stubs) answered both without an error, 
 - **Shallow npm graphs:** `react-scripts` lists 179 dependencies, 158 of them not loaded. `truncated` is false there,
   because nothing is stored below a stub.
 - **Before M7:** each request reads one ecosystem's whole graph. Time it again with 1,500 packages per ecosystem.
+
+### Search page results (run 2026-12-26)
+
+| Criterion | Target | Measured |
+|---|---|---|
+| Searches showing cards within 2 seconds | 95% | Pass, 44 of 44 queries (95th percentile 0.03 s from the API; 0.11 to 0.15 s in the browser for three) |
+| Text contrast in both themes, including over the blurred blobs | 4.5:1 | Pass, lowest measured 4.59:1 |
+| Usable at 360px wide | no sideways scrolling | Pass |
+
+- All 530 tests pass.
+- Checked in headless Edge only. Not yet tried in other browsers or with a screen reader.
+- **Weak comparisons show on the page:** "a lightweight alternative to pandas" returns `tzdata` and `jinja2`. This
+  is the comparison miss recorded under search results.
 
 ---
 

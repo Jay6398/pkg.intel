@@ -157,16 +157,16 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 ## Phase 7: Polish
 
-- [ ] T027 Work through every row of `specs/007-search-page/quickstart.md` in a real browser, in both themes and
+- [X] T027 Work through every row of `specs/007-search-page/quickstart.md` in a real browser, in both themes and
       at 360px, compare with `docs/design/dark-search.png` and `light-search.png`, check names a screen reader would hear
       for the toggle and buttons, check the headline and text lying over the blurred blobs still reach 4.5:1 in
       both themes, and fix what differs
-- [ ] T028 With the API running, time `api_client.search` for each query in `data/test_queries.json` (95%
+- [X] T028 With the API running, time `api_client.search` for each query in `data/test_queries.json` (95%
       under 2 seconds), then confirm by eye in the browser that cards for three of them appear within 2 seconds
-- [ ] T029 [P] Update `README.md`: replace "Screens (not built yet)" with how to start the page
-- [ ] T030 [P] Update `docs/design.md`: `src/ui/` instead of `app/`, the text shades, the theme cookie
-- [ ] T031 [P] Update `docs/Package-Intelligence-Project.md`: the page, `/status`, and section 15 results
-- [ ] T032 Run `python -m pytest` over `src/tests/` and record the result in `docs/Package-Intelligence-Project.md`
+- [X] T029 [P] Update `README.md`: replace "Screens (not built yet)" with how to start the page
+- [X] T030 [P] Update `docs/design.md`: `src/ui/` instead of `app/`, the text shades, the theme cookie
+- [X] T031 [P] Update `docs/Package-Intelligence-Project.md`: the page, `/status`, and section 15 results
+- [X] T032 Run `python -m pytest` over `src/tests/` and record the result in `docs/Package-Intelligence-Project.md`
 
 ## Dependencies & Execution Order
 

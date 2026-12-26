@@ -108,8 +108,8 @@ textColor = "#F2F2F7"
 font = "sans serif"
 ```
 
-2. A CSS file, `app/styles.css`, loaded once with `st.markdown("<style>...</style>", unsafe_allow_html=True)`. It sets the fonts, card style, chips and hover effects.
-3. Small HTML snippets rendered with `st.markdown(..., unsafe_allow_html=True)` for the risk ring, result cards and install box. Keep them in one file, `app/components.py`, as functions like `risk_ring(score)`.
+2. A CSS file, `src/ui/styles.css`, loaded with `st.html`. It sets the fonts, card style, chips and hover effects.
+3. Small HTML snippets rendered with `st.html` (it does not read Markdown, so package text stays plain) for the risk ring, result cards and install box. Keep them in one file, `src/ui/components.py`, as functions like `risk_ring(score)`.
 
 Build the risk-ring colour logic in one function so thresholds live in one place.
 
@@ -187,12 +187,28 @@ Streamlit's own widgets (the text box, select boxes) take their colours from `.s
 
 1. Keep `config.toml` on the **dark** theme (section 7). This makes dark the default.
 2. Build the toggle with `st.session_state["theme"]`, defaulting to `"dark"`.
-3. On every run, inject the CSS above with the matching `data-theme` value, using `st.markdown(..., unsafe_allow_html=True)`. Write one function, `apply_theme(theme)`, in `app/theme.py`.
-4. Style Streamlit's native widgets with the same variables in `app/styles.css`, so they follow the toggle too.
-5. To remember the choice between visits, save it in a query parameter (`?theme=light`) or a small browser cookie. Do not use a login for this.
+3. On every run, load `styles.css` and add a hidden element with the matching `data-theme` value. The light variables apply with `:root:has([data-theme="light"])`. One function, `apply_theme()`, in `src/ui/theme.py` does this.
+4. Style Streamlit's native widgets with the same variables in `src/ui/styles.css`, so they follow the toggle too.
+5. The choice is remembered in a small browser cookie, `theme`. Do not use a login for this.
 6. Return the correct logo file from the same `apply_theme` function.
 
 Test both themes on every screen: search results, package page, add-package states, and the empty and error states.
+
+### 10.4a Shades for small text (decided 2026-12-26)
+
+Some colours above are under 4.5:1 as small text. They stay for rings, borders and tints. Text uses these:
+
+| Text | Shade |
+|---|---|
+| Light LOW and npm tag | `#0B6E47` |
+| Light MED | `#8A5F00` |
+| Light HIGH | `#C4213A` |
+| Light PyPI tag | `#5530E0` |
+| Dark PyPI tag | `#B49BFF` |
+| Light headline, coral end | `#B8431A` |
+
+The header date and the line under the headline use the soft text colour, because muted text is too faint over
+the blobs.
 
 ### 10.5 Streamlit's built-in menu
 Streamlit has its own settings menu with a theme option. Hide that menu, or ignore it, so users see only one toggle. Using two toggles that disagree is confusing.
