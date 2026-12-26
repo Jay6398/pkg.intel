@@ -22,6 +22,17 @@ def fill_from_address():
         st.session_state["ecosystem"] = known[0] if known else "All"
 
 
+def top_bar(logo):
+    """Logo on the left; data date and theme toggle on the right."""
+    icons = {"dark": ":material/dark_mode: Dark", "light": ":material/light_mode: Light"}
+    with st.container(key="header", horizontal=True, vertical_alignment="center"):
+        st.html(components.header(logo, data_date()))
+        # The words are hidden by styles.css, but screen readers still say them.
+        st.segmented_control("Switch theme", list(theme.THEMES), key="theme", required=True,
+                             format_func=icons.get,
+                             label_visibility="collapsed")
+
+
 def search_form():
     """The box and button. True when Search was pressed, also with the Enter key."""
     with st.form("search", border=True):
@@ -33,12 +44,22 @@ def search_form():
 
 def remember_in_address(submitted, ecosystem):
     """Keep the submitted query and the choice, so a refresh or a shared link repeats them."""
-    if submitted:
-        st.query_params["q"] = st.session_state["query"].strip()
+    query = st.session_state["query"].strip()
+    if submitted and query:
+        st.query_params["q"] = query
+    elif submitted:
+        st.query_params.pop("q", None)
     if ecosystem:
         st.query_params["ecosystem"] = ecosystem
     else:
         st.query_params.pop("ecosystem", None)
+
+
+def data_date():
+    """Asked once per visit. A failed answer is asked again next time."""
+    if not st.session_state.get("updated"):
+        st.session_state["updated"] = api_client.status()
+    return st.session_state["updated"]
 
 
 def get_reply(query, ecosystem, ask_again):
@@ -46,7 +67,8 @@ def get_reply(query, ecosystem, ask_again):
     kept = st.session_state.get("answer")
     if kept and kept[0] == (query, ecosystem) and not ask_again:
         return kept[1]
-    reply = api_client.search(query, ecosystem)
+    with st.spinner("Searching..."):
+        reply = api_client.search(query, ecosystem)
     st.session_state["answer"] = ((query, ecosystem), reply) if reply.state == "ok" else None
     return reply
 
@@ -65,8 +87,9 @@ def show(reply):
 
 def main():
     st.set_page_config(page_title="pkg.intel", layout="wide")
-    theme.apply_theme()
+    logo = theme.apply_theme()
     fill_from_address()
+    top_bar(logo)
     st.html(components.hero())
     submitted = search_form()
     choice = st.segmented_control("Ecosystem", list(CHOICES), key="ecosystem", required=True,
@@ -74,7 +97,7 @@ def main():
     ecosystem = CHOICES[choice]
     remember_in_address(submitted, ecosystem)
     query = st.query_params.get("q", "")
-    if query:
+    if query or submitted:  # an empty box is sent too, so the API can give its rule
         show(get_reply(query, ecosystem, submitted))
 
 

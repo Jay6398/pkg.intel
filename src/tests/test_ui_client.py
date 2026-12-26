@@ -72,3 +72,18 @@ def test_unreadable_body(monkeypatch):
 
     serve(monkeypatch, NotJson())
     assert api_client.search("http", None).state == "unavailable"
+
+
+def test_status(monkeypatch):
+    calls = serve(monkeypatch, FakeResponse(200, {"data_updated": "2026-12-26"}))
+    assert api_client.status() == "2026-12-26"
+    assert calls[0] == ("http://127.0.0.1:8000/status", {"params": None, "timeout": 5})
+
+
+@pytest.mark.parametrize("answer", [
+    FakeResponse(503, {"error": "The database cannot be reached."}),
+    requests.ConnectionError("refused"),
+])
+def test_status_that_fails_is_unknown(monkeypatch, answer):
+    serve(monkeypatch, answer)
+    assert api_client.status() is None

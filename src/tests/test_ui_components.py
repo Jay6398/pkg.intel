@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 
+from src import config
 from src.ui import components
 
 TODAY = date(2026, 12, 26)
@@ -80,3 +81,10 @@ def test_text_from_packages_is_not_markup():
 def test_match_count():
     assert "1 match<" in components.match_count(1)
     assert "4 matches<" in components.match_count(4)
+
+
+def test_header_date():
+    logo = config.ROOT_DIR / "assets" / "brand" / "svg" / "logo-horizontal-dark-mode.svg"
+    html = components.header(logo, "2026-12-06")
+    assert "synced 6 Dec 2026" in html and "data:image/svg+xml;base64," in html
+    assert "last update unknown" in components.header(logo, None)

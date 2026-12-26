@@ -36,14 +36,24 @@ def read(response):
     return Reply(state, message=body.get("error") or UNAVAILABLE)
 
 
+def get(path, params, timeout):
+    """Ask the API. Never raises."""
+    try:
+        response = requests.get(f"{api_url()}{path}", params=params, timeout=timeout)
+    except requests.RequestException:  # its text holds the address, so it is not shown
+        return Reply("unavailable", message=UNAVAILABLE)
+    return read(response)
+
+
 def search(query, ecosystem):
     """`ecosystem` is "pypi", "npm" or None for both."""
     params = {"q": query}
     if ecosystem:
         params["ecosystem"] = ecosystem
-    try:
-        response = requests.get(f"{api_url()}/search", params=params,
-                                timeout=config.SEARCH_TIMEOUT_SECONDS)
-    except requests.RequestException:  # its text holds the address, so it is not shown
-        return Reply("unavailable", message=UNAVAILABLE)
-    return read(response)
+    return get("/search", params, config.SEARCH_TIMEOUT_SECONDS)
+
+
+def status():
+    """The date the data was last updated, such as "2026-12-26", or None if not known."""
+    reply = get("/status", None, config.STATUS_TIMEOUT_SECONDS)
+    return reply.data.get("data_updated") if reply.state == "ok" else None

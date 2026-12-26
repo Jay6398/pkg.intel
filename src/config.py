@@ -41,6 +41,8 @@ GRAPH_MAX_LEVELS = 3  # how far a dependency graph goes; direct dependencies are
 API_URL = "http://127.0.0.1:8000"  # default only; the API_URL environment variable wins
 SEARCH_TIMEOUT_SECONDS = 30
 STATUS_TIMEOUT_SECONDS = 5
+# The jobs whose last runs give the "data updated" date
+UPDATE_JOBS = ("ingest", "refresh_risk")
 
 # Dependencies are judged for one fixed system, so every computer gives the same answer.
 REFERENCE_SYSTEM = {

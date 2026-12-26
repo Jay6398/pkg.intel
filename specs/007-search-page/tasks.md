@@ -90,11 +90,11 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 **Independent Test**: search for something no package does, then stop the API and search again.
 
-- [ ] T015 [US2] Add to `src/tests/test_ui_page.py`: no good match shows the API's sentence and no cards;
+- [X] T015 [US2] Add to `src/tests/test_ui_page.py`: no good match shows the API's sentence and no cards;
       `refused` shows the rule; pressing Search with an empty box shows the
       rule, while opening without `q` shows nothing; `unavailable` shows its sentence and keeps the query; a failed answer is not kept,
       so trying again asks again; a second search replaces the first one's cards and message
-- [ ] T016 [US2] In `src/ui/app.py` and `src/ui/components.py`, show "Searching..." with `st.spinner` while
+- [X] T016 [US2] In `src/ui/app.py` and `src/ui/components.py`, show "Searching..." with `st.spinner` while
       waiting, and draw the `no good match`, `refused` and `unavailable` states from data-model.md
       "Which state the page shows"
 
@@ -108,19 +108,19 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 ### Tests
 
-- [ ] T017 [P] [US3] Create `src/tests/test_status.py`: the older of the two jobs' latest dates; `partial`
+- [X] T017 [P] [US3] Create `src/tests/test_status.py`: the older of the two jobs' latest dates; `partial`
       counts; `failed` and `running` do not; one job never run gives `null`; database errors give the sentences
       in `contracts/api.md`
-- [ ] T018 [P] [US3] Add header tests to `src/tests/test_ui_components.py` ("synced 26 Dec 2026" and "last update
+- [X] T018 [P] [US3] Add header tests to `src/tests/test_ui_components.py` ("synced 26 Dec 2026" and "last update
       unknown") and `src/tests/test_ui_client.py` (status failure gives unknown)
 
 ### Implementation
 
-- [ ] T019 [US3] Create `src/db/status_store.py` with `last_finished(engine, job_name)`: the latest
+- [X] T019 [US3] Create `src/db/status_store.py` with `last_finished(engine, job_name)`: the latest
       `IngestRun.finished_at` whose `status` is `success` or `partial`
-- [ ] T020 [US3] Add `GET /status` to `src/api/app.py` for the jobs `ingest` and `refresh_risk`, returning the
+- [X] T020 [US3] Add `GET /status` to `src/api/app.py` for the jobs `ingest` and `refresh_risk`, returning the
       older UTC date or `null` (research.md, decision 9)
-- [ ] T021 [US3] Add `status()` to `src/ui/api_client.py`, and a header with the dark logo from
+- [X] T021 [US3] Add `status()` to `src/ui/api_client.py`, and a header with the dark logo from
       `assets/brand/svg/` (as a data URI) and the date to `src/ui/components.py`, `src/ui/app.py` and
       `src/ui/styles.css`
 
@@ -134,22 +134,22 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 ### Tests
 
-- [ ] T022 [P] [US4] Create `src/tests/test_ui_theme.py`: only `light` gives light, anything else dark; the
+- [X] T022 [P] [US4] Create `src/tests/test_ui_theme.py`: only `light` gives light, anything else dark; the
       cookie script can only contain `dark` or `light`; both variable sets in `styles.css` define the same names;
       every text and background pair, including tags, buttons and the headline ends, is at least 4.5:1
       (research.md, decision 7); no hex colour appears outside the two variable blocks in `src/ui/`
-- [ ] T023 [US4] Add to `src/tests/test_ui_page.py`: switching theme keeps the query and results without asking
+- [X] T023 [US4] Add to `src/tests/test_ui_page.py`: switching theme keeps the query and results without asking
       the API again
 
 ### Implementation
 
-- [ ] T024 [US4] In `src/ui/styles.css`, add the light variables under `:root:has([data-theme="light"])`, the
+- [X] T024 [US4] In `src/ui/styles.css`, add the light variables under `:root:has([data-theme="light"])`, the
       text shade variables from research.md decision 7 in both themes, and use them for risk labels, tags and the
       headline
-- [ ] T025 [US4] In `src/ui/theme.py`, read the `theme` cookie with `st.context.cookies`, keep the choice in `st.session_state` (take the toggle's new value
+- [X] T025 [US4] In `src/ui/theme.py`, read the `theme` cookie with `st.context.cookies`, keep the choice in `st.session_state` (take the toggle's new value
       before writing any styles, so it applies on the same click), write the cookie with `st.html(..., unsafe_allow_javascript=True)`, add the hidden
       `data-theme` element, and return the matching logo file (research.md, decisions 4 and 5)
-- [ ] T026 [US4] In `src/ui/app.py`, add the toggle at the top right of the header: a two-part `st.segmented_control` (`required=True`) with moon and
+- [X] T026 [US4] In `src/ui/app.py`, add the toggle at the top right of the header: a two-part `st.segmented_control` (`required=True`) with moon and
       sun icons, pass the logo file from `apply_theme` to the header, help "Switch theme", and words that screen readers hear but
       are visually hidden
 

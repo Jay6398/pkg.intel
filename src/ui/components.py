@@ -2,6 +2,7 @@
 
 Everything that comes from the API goes through escape(), so it is shown as text and never run.
 """
+from base64 import b64encode
 from datetime import date
 from html import escape
 
@@ -9,6 +10,21 @@ from src.risk.parts import DAYS_PER_MONTH  # so cards and risk reasons agree
 
 SHORT_LABELS = {"low": "LOW", "medium": "MED", "high": "HIGH"}
 TAGS = {"pypi": "PyPI", "npm": "npm"}
+
+
+def synced_text(updated):
+    """`updated` is a date such as "2026-12-26", or None."""
+    if updated is None:
+        return "last update unknown"
+    day = date.fromisoformat(updated)
+    return f"synced {day.day} {day:%b %Y}"
+
+
+def header(logo, updated):
+    """The logo file is put into the page as text, so the browser needs no file address."""
+    picture = b64encode(logo.read_bytes()).decode()
+    return (f'<div class="top"><img src="data:image/svg+xml;base64,{picture}" alt="pkg.intel">'
+            f'<span class="synced{"" if updated else " unknown"}">{synced_text(updated)}</span></div>')
 
 
 def hero():

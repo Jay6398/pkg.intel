@@ -7,9 +7,24 @@
   --primary: #C6FF3D;  --on-primary: #0B0B12;  --accent: #8B5CF6;
   --risk-low: #3DFFB0;  --risk-med: #FFC53D;  --risk-high: #FF4D6D;
   --ring-track: #262637;  --ring-center: #14141F;
-  --pypi-text: #B49BFF;  /* lighter than the accent, so the small tag stays readable */
-  --hero-gradient: linear-gradient(90deg, #C6FF3D, #8B5CF6);
+  /* Shades for small text, where the colour above is too faint to read */
+  --risk-low-text: #3DFFB0;  --risk-med-text: #FFC53D;  --risk-high-text: #FF4D6D;
+  --pypi-text: #B49BFF;  --pypi-tint: #8B5CF6;
+  --hero-start: #C6FF3D;  --hero-end: #8B5CF6;
   --blob-a: rgba(139,92,246,.45);  --blob-b: rgba(198,255,61,.18);
+}
+
+:root:has([data-theme="light"]) {
+  --bg: #F6F3FF;  --card: #FFFFFF;  --border: #E4DDFF;  --border-strong: #D2C8FF;
+  --text: #15122B;  --text-soft: #4A4570;  --text-muted: #6B6590;
+  --primary: #6C47FF;  --on-primary: #FFFFFF;  --accent: #FF8A5B;
+  --risk-low: #1FB77A;  --risk-med: #F2A900;  --risk-high: #E5384F;
+  --ring-track: #E4DDFF;  --ring-center: #FFFFFF;
+  /* Shades for small text, where the colour above is too faint to read */
+  --risk-low-text: #0B6E47;  --risk-med-text: #8A5F00;  --risk-high-text: #C4213A;
+  --pypi-text: #5530E0;  --pypi-tint: #6C47FF;
+  --hero-start: #6C47FF;  --hero-end: #B8431A;
+  --blob-a: rgba(139,92,246,.30);  --blob-b: rgba(255,138,91,.22);
 }
 
 /* page */
@@ -24,6 +39,42 @@
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stMainBlockContainer"] { max-width: 1120px; padding: 48px 40px; }
 
+/* header */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.top img { height: 32px; }
+.synced { white-space: nowrap; color: var(--text-muted); font: 12px "JetBrains Mono", monospace; }
+.synced::before { content: "●"; margin-right: 8px; color: var(--risk-low); }
+.synced.unknown::before { color: var(--text-muted); }
+[data-testid="stSpinner"] { justify-content: center; color: var(--text-soft); }
+
+.st-key-header [data-testid="stElementContainer"]:first-child { flex: 1 1 0; min-width: 0; }
+/* Streamlit puts its own tooltip on the hidden label, so this one is drawn here */
+.st-key-theme { position: relative; }
+.st-key-theme:hover::after {
+  content: "Switch theme"; position: absolute; top: 100%; right: 0; z-index: 10; margin-top: 6px;
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; white-space: nowrap;
+  background: var(--card); color: var(--text); font-size: 12px;
+}
+.st-key-theme [data-testid="stButtonGroup"] > div {  /* the pill around both halves */
+  padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--card);
+}
+.st-key-theme button {
+  background: transparent; border: 0 !important; border-radius: 999px !important; color: var(--text-muted);
+}
+.st-key-theme button[aria-checked="true"] {
+  background: var(--primary) !important; color: var(--on-primary) !important;
+}
+.st-key-theme button p {  /* hidden from sight, still read out */
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+/* Streamlit's own widgets and pop-ups start dark, so they are told to follow the variables */
+[data-testid="stForm"] input { caret-color: var(--text); -webkit-text-fill-color: var(--text); }
+[data-testid="stForm"] input::placeholder {
+  color: var(--text-muted); -webkit-text-fill-color: var(--text-muted);
+}
+/* the theme marker and cookie script take no room */
+.st-key-setup { position: absolute; width: 0; height: 0; overflow: hidden; }
+
 /* hero */
 .hero { text-align: center; }
 .hero .pill {
@@ -35,7 +86,7 @@ header[data-testid="stHeader"] { background: transparent; }
   margin: 16px 0; font-size: 64px; font-weight: 700; line-height: 1.02; letter-spacing: -.035em;
 }
 .hero .headline span {
-  display: block; background: var(--hero-gradient);
+  display: block; background: linear-gradient(90deg, var(--hero-start), var(--hero-end));
   background-clip: text; -webkit-background-clip: text; color: transparent;
 }
 .hero p { max-width: 540px; margin: 0 auto; color: var(--text-muted); font-size: 18px; }
@@ -57,6 +108,10 @@ header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stFormSubmitButton"] button {
   width: 100%; min-height: 46px; border: 0; border-radius: 14px;
   background: var(--primary); color: var(--on-primary);
+}
+/* Streamlit would turn it grey under the mouse */
+[data-testid="stFormSubmitButton"] button:is(:hover, :active, :focus) {
+  background: var(--primary) !important; color: var(--on-primary) !important; filter: brightness(1.08);
 }
 [data-testid="stFormSubmitButton"] button p { font-weight: 700; }
 [data-testid="InputInstructions"] { display: none; }
@@ -101,8 +156,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 .card .summary { margin: 6px 0; color: var(--text-muted); font-size: 15px; }
 .card .facts { color: var(--text-soft); font: 12px "JetBrains Mono", monospace; }
 .tag { padding: 2px 8px; border-radius: 6px; font: 11px "JetBrains Mono", monospace; }
-.tag-pypi { color: var(--pypi-text); background: color-mix(in srgb, var(--accent) 20%, transparent); }
-.tag-npm { color: var(--risk-low); background: color-mix(in srgb, var(--risk-low) 15%, transparent); }
+.tag-pypi { color: var(--pypi-text); background: color-mix(in srgb, var(--pypi-tint) 20%, transparent); }
+.tag-npm { color: var(--risk-low-text); background: color-mix(in srgb, var(--risk-low) 15%, transparent); }
 
 /* risk ring: the arc's length is --arc, its colour comes from the class */
 .ring {
@@ -115,11 +170,11 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .ring b { font-size: 22px; line-height: 1.1; }
-.ring small { max-width: 52px; color: var(--ring); font-size: 9px; letter-spacing: .08em; text-align: center; }
-.risk-low { --ring: var(--risk-low); }
-.risk-medium { --ring: var(--risk-med); }
-.risk-high { --ring: var(--risk-high); }
-.risk-none { --ring: var(--text-muted); }
+.ring small { max-width: 52px; color: var(--ring-text); font-size: 9px; letter-spacing: .08em; text-align: center; }
+.risk-low { --ring: var(--risk-low); --ring-text: var(--risk-low-text); }
+.risk-medium { --ring: var(--risk-med); --ring-text: var(--risk-med-text); }
+.risk-high { --ring: var(--risk-high); --ring-text: var(--risk-high-text); }
+.risk-none { --ring: var(--text-muted); --ring-text: var(--text-muted); }
 
 details { margin-top: 8px; font-size: 13px; color: var(--text-soft); }
 summary { cursor: pointer; }
@@ -130,6 +185,7 @@ details li b { flex: none; width: 30px; font: 12px "JetBrains Mono", monospace; 
 @media (max-width: 700px) {
   [data-testid="stMainBlockContainer"] { padding: 40px 16px; }
   .hero .headline { font-size: 40px; }
+  .top { flex-direction: column; align-items: flex-start; gap: 6px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .st-key-ecosystem [data-testid="stButtonGroup"] > div { margin: 0 !important; max-width: 100%; overflow-x: auto; }
 }
