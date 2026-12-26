@@ -94,3 +94,14 @@ def test_running_the_migration_again_changes_nothing(engine):
     migrate.upgrade(engine.url.render_as_string(hide_password=False))
     with Session(engine) as session:
         assert count(session, models.Package) == 1
+
+
+def test_risk_columns_hold_a_tree_and_reasons(engine):
+    reasons = [{"part": "depth", "points": 5, "text": "12 packages in the tree, 2 levels"}]
+    with Session(engine) as session:
+        row = package(vulns_version="1.0", tree_version="1.0", tree_package_count=12,
+                      tree_depth=2, risk_reasons=reasons)
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        assert row.risk_reasons == reasons and row.tree_depth == 2

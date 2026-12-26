@@ -1,0 +1,32 @@
+{
+  "id": "GHSA-aaaa-bbbb-cccc",
+  "aliases": [
+    "CVE-2019-0001",
+    "PYSEC-2019-1"
+  ],
+  "published": "2019-04-10T00:00:00Z",
+  "database_specific": {
+    "severity": "HIGH"
+  },
+  "affected": [
+    {
+      "package": {
+        "name": "jinja2",
+        "ecosystem": "PyPI"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "2.10.1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

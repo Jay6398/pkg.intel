@@ -10,7 +10,7 @@ from sqlalchemy import (
     CheckConstraint, DateTime, ForeignKey, MetaData, String, UniqueConstraint, false, func, text,
     true,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 VECTOR_LENGTH = 384  # numbers per embedding from the search model
@@ -65,6 +65,12 @@ class Package(Base):
     is_pinned: Mapped[bool] = mapped_column(server_default=false())
     added_at: Mapped[datetime] = now_column()
     risk_score: Mapped[float | None]
+    risk_reasons = mapped_column(JSONB, nullable=True)  # JSONB holds a list inside one column
+    # The version each answer was asked for. After a new release the old answer no longer counts.
+    vulns_version: Mapped[str | None]
+    tree_version: Mapped[str | None]
+    tree_package_count: Mapped[int | None]  # every package pulled in, direct or not
+    tree_depth: Mapped[int | None]  # levels; direct dependencies are level 1
     updated_at: Mapped[datetime] = now_column()
 
 

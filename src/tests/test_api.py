@@ -25,7 +25,8 @@ def test_answer_shape(engine):
     assert body == {
         "query": "pretty output",
         "results": [{"ecosystem": "pypi", "name": "rich", "summary": "s", "size_mb": 1.5,
-                     "direct_dependency_count": 0, "closeness": 1.0}],
+                     "direct_dependency_count": 0, "closeness": 1.0, "risk_score": None,
+                     "risk_label": "not scored", "risk_reasons": []}],
         "left_out": [], "unknown": [], "message": None,
     }
 

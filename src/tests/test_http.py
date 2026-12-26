@@ -56,3 +56,11 @@ def test_one_connection_is_reused(monkeypatch):
     http.request("a", stats)
     http.request("b", stats)
     assert used[0] is used[1] is stats["session"]
+
+
+def test_a_json_body_is_sent_with_post(monkeypatch):
+    calls, waits = serve(monkeypatch, {"u": [FakeResponse(500), FakeResponse()]})
+    http.request("u", http.new_stats(), json={"a": 1})
+    assert [options["json"] for _, options in calls] == [{"a": 1}, {"a": 1}]
+    assert all(options["method"] == "POST" for _, options in calls)
+    assert waits == [0.5, 2.5]  # the same pauses as for GET

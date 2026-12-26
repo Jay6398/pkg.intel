@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from src import config
 from src.db import search_store
+from src.risk import score as risk
 from src.search import language, names
 from src.search import model as search_model
 from src.search import query as search_query
@@ -24,6 +25,9 @@ class SearchResult:
     size_mb: float | None
     direct_dependency_count: int | None
     closeness: float  # at most 1; higher is closer
+    risk_score: int | None  # 0 to 100; None means not scored, never zero
+    risk_label: str
+    risk_reasons: list
 
 
 @dataclass
@@ -35,9 +39,10 @@ class SearchAnswer:
 
 
 def to_result(row, closeness):
+    total = None if row.risk_score is None else int(row.risk_score)
     return SearchResult(
         row.ecosystem, row.name, row.summary, row.size_mb, row.direct_dependency_count,
-        round(float(closeness), 3),
+        round(float(closeness), 3), total, risk.label(total), row.risk_reasons or [],
     )
 
 

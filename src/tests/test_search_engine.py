@@ -1,6 +1,7 @@
 import pytest
 
 from src import config
+from src.db import risk_store
 from src.search import engine as search_engine
 from src.tests.fakes import FakeModel, store_package
 
@@ -213,3 +214,24 @@ def test_a_name_with_another_language(engine):
     add_two_ecosystems(engine)
     answer = search_engine.search(engine, FakeModel(), "express in Python", 10)
     assert labels(answer) == ["pypi:fastapi"]
+
+
+def test_results_carry_the_risk_and_keep_their_order(engine):
+    add_three(engine)
+    reasons = [{"part": "maintainers", "points": 20, "text": "One maintainer"}]
+    near = next(row for row in risk_store.checkable_packages(engine) if row.name == "near")
+    risk_store.save_score(engine, near.id, 70, reasons)
+    results = search_engine.search(engine, MODEL, "colour", 10).results
+    assert [r.name for r in results] == ["near", "middle", "far"]
+    assert (results[0].risk_score, results[0].risk_label) == (70, "high")
+    assert results[0].risk_reasons == reasons
+    assert (results[1].risk_score, results[1].risk_label, results[1].risk_reasons) == (
+        None, "not scored", [])
+
+
+def test_a_package_found_by_name_carries_its_risk(engine):
+    add_three(engine)
+    row = next(row for row in risk_store.checkable_packages(engine) if row.name == "far")
+    risk_store.save_score(engine, row.id, 0, [])
+    first = search_engine.search(engine, FakeModel(), "far", 2).results[0]
+    assert (first.name, first.risk_score, first.risk_label) == ("far", 0, "low")

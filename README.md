@@ -2,7 +2,7 @@
 
 Search PyPI and npm packages in plain English. See size, dependencies, a risk score, a dependency graph, and lighter or safer alternatives.
 
-> Status: in development. The database, the PyPI loader and the search endpoint work. Risk scores and screens are not built yet.
+> Status: in development. The database, the PyPI and npm loaders, the search endpoint and the risk scores work. Screens are not built yet.
 
 ## What it does
 - Semantic search: type "a lightweight alternative to pandas" and get ranked packages.
@@ -69,6 +69,16 @@ To judge search quality against the queries in `data/test_queries.json`:
 ```powershell
 python -m src.jobs.check_search
 ```
+
+## Risk scores
+
+```powershell
+python -m src.jobs.refresh_risk        # checks vulnerabilities and dependency trees, then scores
+python -m src.jobs.score_risk          # scores again from stored data, without the internet
+```
+
+Search results show each score with its reasons. The weights and thresholds are in `src/risk/config.py`;
+run `score_risk` after changing them.
 
 ## Test
 

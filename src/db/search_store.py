@@ -45,7 +45,8 @@ def details(engine, packages):
     """The stored facts and embedding of each (ecosystem, name)."""
     query = select(
         Package.ecosystem, Package.name, Package.summary, Package.keywords, Package.size_mb,
-        Package.direct_dependency_count, Package.embedding,
+        Package.direct_dependency_count, Package.embedding, Package.risk_score,
+        Package.risk_reasons,
     ).where(*FULL, KEY.in_(packages)).order_by(Package.ecosystem, Package.name)
     with Session(engine) as session:
         return session.execute(query).all()
@@ -61,7 +62,8 @@ def nearest(engine, vector, limit, ecosystem=None, exclude=()):
     query = (
         select(
             Package.ecosystem, Package.name, Package.summary, Package.size_mb,
-            Package.direct_dependency_count, (1 - distance).label("closeness"),
+            Package.direct_dependency_count, Package.risk_score, Package.risk_reasons,
+            (1 - distance).label("closeness"),
         )
         .where(*wanted)
         .order_by(distance, Package.ecosystem, Package.name)

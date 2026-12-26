@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "vulns": [
+        {
+          "id": "GHSA-aaaa-bbbb-cccc"
+        },
+        {
+          "id": "PYSEC-2019-1"
+        }
+      ]
+    },
+    {}
+  ]
+}

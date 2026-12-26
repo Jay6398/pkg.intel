@@ -11,6 +11,10 @@ NPM_DOWNLOADS_URL = "https://api.npmjs.org/downloads/point/last-week"
 # npm package names ordered by how many packages depend on them. Read as text, never run.
 NPM_RANKING_URL = "https://unpkg.com/npm-high-impact/lib/top-dependent.js"
 ECOSYSTEMS = ("pypi", "npm")
+OSV_URL = "https://api.osv.dev/v1"  # known vulnerabilities
+DEPSDEV_URL = "https://api.deps.dev/v3"  # full dependency trees
+# deps.dev takes a while to read a new release. This many earlier versions are tried instead.
+MAX_EARLIER_VERSIONS = 20
 TOP_PACKAGES_URL = "https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json"
 
 # Being polite to the sources.

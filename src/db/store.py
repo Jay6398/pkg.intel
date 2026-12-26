@@ -121,19 +121,20 @@ def count_stubs(engine):
         )
 
 
-def start_run(engine):
-    """Record that a load has started. Returns the run's id."""
+def start_run(engine, job_name=JOB_NAME):
+    """Record that a job has started. Returns the run's id."""
     with Session(engine) as session, session.begin():
-        run = models.IngestRun(job_name=JOB_NAME, status="running")
+        run = models.IngestRun(job_name=job_name, status="running")
         session.add(run)
         session.flush()  # sends the row now, so it gets its id
         return run.id
 
 
-def finish_run(engine, run_id, updated, status):
+def finish_run(engine, run_id, updated, status, new_vulnerabilities=0):
     with engine.begin() as connection:
         connection.execute(
             update(models.IngestRun)
             .where(models.IngestRun.id == run_id)
-            .values(finished_at=func.now(), packages_updated=updated, status=status)
+            .values(finished_at=func.now(), packages_updated=updated, status=status,
+                    new_vulnerabilities=new_vulnerabilities)
         )
