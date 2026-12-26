@@ -46,7 +46,7 @@ def details(engine, packages):
     query = select(
         Package.ecosystem, Package.name, Package.summary, Package.keywords, Package.size_mb,
         Package.direct_dependency_count, Package.embedding, Package.risk_score,
-        Package.risk_reasons,
+        Package.risk_reasons, Package.last_release,
     ).where(*FULL, KEY.in_(packages)).order_by(Package.ecosystem, Package.name)
     with Session(engine) as session:
         return session.execute(query).all()
@@ -63,7 +63,7 @@ def nearest(engine, vector, limit, ecosystem=None, exclude=()):
         select(
             Package.ecosystem, Package.name, Package.summary, Package.size_mb,
             Package.direct_dependency_count, Package.risk_score, Package.risk_reasons,
-            (1 - distance).label("closeness"),
+            Package.last_release, (1 - distance).label("closeness"),
         )
         .where(*wanted)
         .order_by(distance, Package.ecosystem, Package.name)

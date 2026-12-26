@@ -2,7 +2,7 @@
 
 Search PyPI and npm packages in plain English. See size, dependencies, a risk score, a dependency graph, and lighter or safer alternatives.
 
-> Status: in development. The database, the PyPI and npm loaders, the search endpoint, the risk scores, and the dependency graph and blast radius endpoints work. Screens are not built yet.
+> Status: in development. The database, the PyPI and npm loaders, the search endpoint, the risk scores, the dependency graph and blast radius endpoints, and the search page work. The package page is not built yet.
 
 ## What it does
 - Semantic search: type "a lightweight alternative to pandas" and get ranked packages.
@@ -99,8 +99,18 @@ names work as they are (`/graph/npm/@types/node`).
 python -m pytest src
 ```
 
-## Screens (not built yet)
-The screens come in a later feature.
+## Search page
+
+With packages loaded, prepared and checked (see above), use two PowerShell windows in the project root:
+
+```powershell
+python -m uvicorn src.api.app:app        # window 1: the API
+python -m streamlit run src/ui/app.py    # window 2: the page, at http://localhost:8501
+```
+
+The page shows each match's size, dependencies, last release and risk score with its reasons, in a dark or light
+theme. To point it at an API somewhere else, set `API_URL` in `.env`. The package page with the dependency graph
+is not built yet.
 
 ## Scheduled jobs (not built yet)
 GitHub Actions runs the weekly ingest, daily vulnerability refresh, monthly package-list rebuild, and the biweekly cleanup. See `.github/workflows/`.

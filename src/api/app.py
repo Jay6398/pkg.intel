@@ -1,6 +1,7 @@
 """The web API: python -m uvicorn src.api.app:app"""
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from datetime import timezone
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from src import common, config
-from src.db import session
+from src.db import session, status_store
 from src.graph import service as graph_service
 from src.search import engine as search_engine
 from src.search import model as search_model
@@ -52,6 +53,14 @@ def try_loading(model_loader):
     except search_model.ModelError as error:
         print(f"Problem: {error}")
         return None
+
+
+def data_updated(engine):
+    """The older of the jobs' latest dates, so the data is never called fresher than it is."""
+    finished = [status_store.last_finished(engine, job) for job in config.UPDATE_JOBS]
+    if None in finished:
+        return None
+    return min(finished).astimezone(timezone.utc).date()
 
 
 def add_graph_endpoints(app):
@@ -98,6 +107,10 @@ def create_app(engine=None, model_loader=search_model.load_model):
         answer = search_engine.search(request.app.state.engine, request.app.state.model,
                                       query, limit, ecosystem=ecosystem)
         return {"query": query, **asdict(answer)}
+
+    @app.get("/status")
+    def status(request: Request):
+        return {"data_updated": data_updated(request.app.state.engine)}
 
     add_graph_endpoints(app)
     return app

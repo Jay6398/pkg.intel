@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -26,7 +28,8 @@ def test_answer_shape(engine):
         "query": "pretty output",
         "results": [{"ecosystem": "pypi", "name": "rich", "summary": "s", "size_mb": 1.5,
                      "direct_dependency_count": 0, "closeness": 1.0, "risk_score": None,
-                     "risk_label": "not scored", "risk_reasons": []}],
+                     "risk_label": "not scored", "risk_reasons": [],
+                     "last_release": "2026-01-01"}],
         "left_out": [], "unknown": [], "message": None,
     }
 
@@ -92,3 +95,11 @@ def test_ecosystem_setting(engine):
     store_package(engine, "chalk", (0, 0, 1), ecosystem="npm")
     status, body = ask(engine, "/search?q=colours&ecosystem=npm")
     assert status == 200 and [r["name"] for r in body["results"]] == ["chalk"]
+
+
+@pytest.mark.parametrize("query", ["pretty%20output", "rich"])  # a description, then only a name
+@pytest.mark.parametrize("stored,expected", [(date(2025, 3, 4), "2025-03-04"), (None, None)])
+def test_last_release(engine, query, stored, expected):
+    store_package(engine, "rich", (0, 0, 1), last_release=stored)
+    status, body = ask(engine, f"/search?q={query}")
+    assert status == 200 and body["results"][0]["last_release"] == expected

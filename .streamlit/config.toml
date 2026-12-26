@@ -1,3 +1,4 @@
+# Colours of Streamlit's own widgets: the dark theme from docs/design.md.
 [theme]
 base = "dark"
 primaryColor = "#C6FF3D"
@@ -5,3 +6,10 @@ backgroundColor = "#0B0B12"
 secondaryBackgroundColor = "#14141F"
 textColor = "#F2F2F7"
 font = "sans serif"
+
+[client]
+toolbarMode = "minimal"  # hides Streamlit's own theme menu
+showErrorDetails = "none"  # crash details must not reach the browser
+
+[browser]
+gatherUsageStats = false
