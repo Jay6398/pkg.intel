@@ -7,8 +7,10 @@ from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
-    CheckConstraint, DateTime, ForeignKey, MetaData, UniqueConstraint, false, func, text, true,
+    CheckConstraint, DateTime, ForeignKey, MetaData, String, UniqueConstraint, false, func, text,
+    true,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 VECTOR_LENGTH = 384  # numbers per embedding from the search model
@@ -49,6 +51,8 @@ class Package(Base):
     latest_version: Mapped[str | None]
     summary: Mapped[str | None]
     embedding = mapped_column(Vector(VECTOR_LENGTH), nullable=True)
+    keywords = mapped_column(ARRAY(String), nullable=True)  # ARRAY is a list in one column
+    embedded_from: Mapped[str | None]  # model name and text the embedding was made from
     size_mb: Mapped[float | None]
     direct_dependency_count: Mapped[int | None]
     dependents_count: Mapped[int] = mapped_column(server_default=text("0"))

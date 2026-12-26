@@ -18,6 +18,14 @@ MAX_RETRY_AFTER_SECONDS = 60
 DEFAULT_LIMIT = 100  # packages loaded when no limit is given
 LIST_SIZE = 1500  # names kept in the package list
 
+# Search
+MODEL_NAME = "all-MiniLM-L6-v2"
+DEFAULT_RESULTS = 10
+MAX_RESULTS = 50
+MAX_QUERY_LENGTH = 200
+MIN_CLOSENESS = 0.37  # below this is no good match; set from data/test_queries.json
+TEST_QUERIES_PATH = ROOT_DIR / "data" / "test_queries.json"
+
 # Dependencies are judged for one fixed system, so every computer gives the same answer.
 REFERENCE_SYSTEM = {
     "python_version": "3.12", "python_full_version": "3.12.0", "sys_platform": "linux",

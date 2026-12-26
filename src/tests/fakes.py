@@ -5,6 +5,9 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+from sqlalchemy import update
+
+from src.db import models, store
 from src.fetchers import http, pypi
 
 SAMPLES = Path(__file__).parent / "samples"
@@ -61,3 +64,40 @@ def package(name="rich", **changes):
         "is_deprecated": False, "warnings": [],
     }
     return pypi.PackageData(**{**values, **changes})
+
+
+def vector(*numbers):
+    """A full-length embedding that starts with the given numbers."""
+    return [float(n) for n in numbers] + [0.0] * (models.VECTOR_LENGTH - len(numbers))
+
+
+class FakeModel:
+    """Gives each text the vector of the first key found in it. Remembers the texts."""
+
+    def __init__(self, vectors=None, fails_on=None):
+        self.vectors = vectors or {}
+        self.fails_on = fails_on
+        self.texts = []
+
+    def encode(self, texts):
+        if self.fails_on and any(self.fails_on in item for item in texts):
+            raise RuntimeError("cannot embed this")
+        self.texts += texts
+        return [self.vector_for(item) for item in texts]
+
+    def vector_for(self, item):
+        found = [numbers for key, numbers in self.vectors.items() if key in item]
+        return vector(*(found[0] if found else (0, 0, 1)))
+
+
+def store_package(engine, name, numbers=None, **changes):
+    """Save a package. With `numbers`, also give it that embedding."""
+    store.save_package(engine, package(name, **changes))
+    if numbers is None:
+        return
+    with engine.begin() as connection:
+        connection.execute(
+            update(models.Package)
+            .where(models.Package.name == name)
+            .values(embedding=vector(*numbers), embedded_from="test")
+        )

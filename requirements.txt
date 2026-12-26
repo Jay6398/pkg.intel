@@ -10,3 +10,13 @@ numpy==2.5.5
 python-dotenv==1.2.4
 truststore==0.10.5
 pytest==9.2.0
+# Search: the model, the web endpoint and its server
+sentence-transformers==6.3.0
+torch==2.15.0
+transformers==5.26.0
+fastapi==0.168.0
+# Installed by FastAPI; pinned so repeat installs match
+starlette==1.10.0
+uvicorn==0.56.0
+# Lets the tests call the endpoint
+httpx2==2.18.1

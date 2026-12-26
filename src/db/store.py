@@ -14,6 +14,7 @@ def upsert_package(session, data):
     values = {
         "latest_version": data.version,
         "summary": data.summary,
+        "keywords": data.keywords,
         "size_mb": data.size_mb,
         "direct_dependency_count": None if data.dependencies is None else len(data.dependencies),
         "last_release": data.last_release,
