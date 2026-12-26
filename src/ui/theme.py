@@ -8,7 +8,9 @@ import streamlit as st
 
 STYLES = Path(__file__).with_name("styles.css")  # the colour variables and the search view
 PACKAGE_STYLES = Path(__file__).with_name("package.css")
-LOGOS = Path(__file__).parents[2] / "assets" / "brand" / "svg"
+BRAND = Path(__file__).parents[2] / "assets" / "brand"
+LOGOS = BRAND / "svg"
+FAVICON = BRAND / "favicon" / "favicon-48.png"  # the browser tab's icon, the same in both themes
 THEMES = ("dark", "light")
 ONE_YEAR = 60 * 60 * 24 * 365  # seconds
 

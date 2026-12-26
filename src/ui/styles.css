@@ -157,11 +157,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   align-items: start;  /* opening one card's reasons does not stretch its neighbour */
 }
 .card {
-  display: flex; gap: 20px; align-items: center; padding: 22px; min-width: 0;
+  position: relative; display: flex; gap: 20px; align-items: center; padding: 22px; min-width: 0;
   background: var(--card); border: 1px solid var(--border); border-radius: 22px;
   transition: border-color .2s ease, transform .2s ease;
 }
 .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+/* The whole card opens the package: the name's link is stretched over it */
+.card a.name::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card:has(a.name:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.card a.name:focus-visible { outline: none !important; }
+.card details { position: relative; z-index: 1; width: fit-content; }  /* stays above the link */
 .card .body { min-width: 0; overflow-wrap: anywhere; }
 .card a.name {
   font-size: 22px; font-weight: 700; margin-right: 10px; color: var(--text); text-decoration: none;

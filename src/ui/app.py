@@ -28,7 +28,7 @@ def top_bar(logo, back):
 
 
 def main():
-    st.set_page_config(page_title="pkg.intel", layout="wide")
+    st.set_page_config(page_title="pkg.intel", page_icon=str(theme.FAVICON), layout="wide")
     logo = theme.apply_theme()
     wanted = st.query_params.get("package")
     query, chip = st.query_params.get("q", ""), st.query_params.get("ecosystem")
