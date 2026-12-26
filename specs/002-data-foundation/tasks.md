@@ -77,18 +77,18 @@ stored data use the test database.
 
 **Independent Test**: Load twice with the same limit and compare the counts.
 
-- [ ] T029 [P] [US3] Add tests to `src/tests/test_store.py` and `src/tests/test_ingest.py`: no duplicates, changed links are replaced, a failed package keeps its data, an unchanged version is not measured again, a missing size is measured, packages beyond the limit stay curated, and a stopped run is recorded as `failed` and can be rerun
-- [ ] T030 [US3] Add the stored version and size lookup to `src/db/store.py` and skip measuring in `src/fetchers/pypi.py` when unchanged (FR-023)
-- [ ] T031 [US3] Make `src/jobs/ingest.py` close the run record and recount dependents when a run is stopped or nothing loads (FR-011)
-- [ ] T032 [US3] Run `python -m src.jobs.ingest` twice, time the first, and confirm unchanged counts, at least 95 of 100 full packages, and under 10 minutes
+- [X] T029 [P] [US3] Add tests to `src/tests/test_store.py` and `src/tests/test_ingest.py`: no duplicates, changed links are replaced, a failed package keeps its data, an unchanged version is not measured again, a missing size is measured, packages beyond the limit stay curated, and a stopped run is recorded as `failed` and can be rerun
+- [X] T030 [US3] Add the stored version and size lookup to `src/db/store.py` and skip measuring in `src/fetchers/pypi.py` when unchanged (FR-023)
+- [X] T031 [US3] Make `src/jobs/ingest.py` close the run record and recount dependents when a run is stopped or nothing loads (FR-011)
+- [X] T032 [US3] Run `python -m src.jobs.ingest` twice, time the first, and confirm unchanged counts, at least 95 of 100 full packages, and under 10 minutes
 
 ## Phase 6: Polish
 
-- [ ] T033 Run `python -m pytest src` with every test passing, and confirm none uses the internet or the development database
-- [ ] T034 Try quickstart.md step 4, including a stopped database, and compare 5 packages with pypi.org
-- [ ] T035 [P] Check `src/` against the constitution: short functions, comments, outside calls only in `src/fetchers/`, no import from `src/spike/`
-- [ ] T036 [P] Update sections 8 and 15 of `docs/Package-Intelligence-Project.md` with the three changes in plan.md and the results
-- [ ] T037 [P] Update `README.md` setup and load commands to match what was built
+- [X] T033 Run `python -m pytest src` with every test passing, and confirm none uses the internet or the development database
+- [X] T034 Try quickstart.md step 4, including a stopped database, and compare 5 packages with pypi.org
+- [X] T035 [P] Check `src/` against the constitution: short functions, comments, outside calls only in `src/fetchers/`, no import from `src/spike/`
+- [X] T036 [P] Update sections 8 and 15 of `docs/Package-Intelligence-Project.md` with the three changes in plan.md and the results
+- [X] T037 [P] Update `README.md` setup and load commands to match what was built
 
 ## Dependencies & Execution Order
 

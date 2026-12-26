@@ -71,3 +71,16 @@ def test_size_is_read_from_the_end_of_the_file():
     whole = make_wheel(3000, 1000)
     assert pypi.zip_unpacked_bytes(whole[-200:]) == 4000
     assert pypi.zip_unpacked_bytes(b"not a zip") is None
+
+
+@pytest.mark.parametrize("known,measured,size", [
+    (("8.5.1", 9.9), False, 9.9),    # same version, size stored: keep it
+    (("8.5.1", None), True, 1.5),    # no size stored yet: measure
+    (("8.0.0", 9.9), True, 1.5),     # new version: measure
+])
+def test_size_is_measured_only_when_needed(monkeypatch, known, measured, size):
+    calls, _ = serve(monkeypatch, answers("click", "pypi_organisation.json",
+                                          "https://files.example/click.whl"))
+    data = pypi.fetch_package("click", http.new_stats(), known)
+    assert data.size_mb == size and data.size_unchanged is not measured
+    assert any(url.endswith(".whl") for url, _ in calls) is measured

@@ -1,5 +1,5 @@
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from src.db import models
@@ -10,7 +10,7 @@ from src.tests.fakes import package
 NAMES = [f"p{i}" for i in range(150)]
 
 
-def fake_fetch(name, stats):
+def fake_fetch(name, stats, known=None):
     if name == "p1":
         raise http.FetchError("not found")
     return package(name, dependencies={"shared": None})
@@ -76,3 +76,63 @@ def test_missing_tables(engine, capsys):
     assert ingest.run(other, ["p0"], fake_fetch) == 1
     assert "setup_database" in capsys.readouterr().out
     other.dispose()
+
+
+def counts(engine):
+    tables = (models.Package, models.PackageDependency, models.Maintainer,
+              models.PackageMaintainer, models.PackageUsage)
+    with Session(engine) as session:
+        return [session.scalar(select(func.count()).select_from(t)) for t in tables]
+
+
+def find(engine, name):
+    with Session(engine) as session:
+        return session.scalar(select(models.Package).where(models.Package.name == name))
+
+
+def test_loading_twice_changes_no_counts(engine):
+    ingest.run(engine, NAMES[2:5], fake_fetch)
+    first = counts(engine)
+    ingest.run(engine, NAMES[2:5], fake_fetch)
+    assert counts(engine) == first
+
+
+def test_a_failed_package_keeps_its_earlier_data(engine):
+    ingest.run(engine, ["p1"], lambda name, stats, known: package(name, summary="old"))
+    ingest.run(engine, ["p1"], fake_fetch)
+    assert find(engine, "p1").summary == "old"
+
+
+def test_known_version_and_size_are_passed_to_the_fetcher(engine, capsys):
+    seen = []
+
+    def fetch(name, stats, known):
+        seen.append(known)
+        return package(name, size_unchanged=known is not None)
+
+    ingest.run(engine, ["a"], fetch)
+    ingest.run(engine, ["a"], fetch)
+    assert seen == [None, ("1.0", 1.5)]
+    assert "size unchanged" in capsys.readouterr().out
+
+
+def test_packages_beyond_the_limit_stay_curated(engine):
+    ingest.run(engine, ["a", "b"], fake_fetch)
+    ingest.run(engine, ["a"], fake_fetch)
+    b = find(engine, "b")
+    assert b.source == "curated" and not b.is_stub
+
+
+def test_a_stopped_run_is_recorded_and_can_be_run_again(engine, capsys):
+    def stopped(name, stats, known):
+        if name == "b":
+            raise KeyboardInterrupt
+        return package(name, dependencies={"shared": None})
+
+    assert ingest.run(engine, ["a", "b"], stopped) == 1
+    run = last_run(engine)
+    assert (run.status, run.packages_updated) == ("failed", 1) and run.finished_at
+    assert find(engine, "shared").dependents_count == 1
+    assert "Run the same command again" in capsys.readouterr().out
+    assert ingest.run(engine, ["a", "b"], fake_fetch) == 0
+    assert last_run(engine).status == "success"

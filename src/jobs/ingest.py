@@ -27,13 +27,15 @@ def read_list(path, limit):
 def describe(data):
     count = "unknown" if data.dependencies is None else len(data.dependencies)
     notes = [f"{count} dependencies"] + data.warnings
+    if data.size_unchanged:
+        notes.append("size unchanged")
     return f"loaded ({', '.join(notes)})"
 
 
 def load_one(engine, name, fetch, stats):
     """Fetch and save one package. Returns (worked, text for the progress line)."""
     try:
-        data = fetch(name, stats)
+        data = fetch(name, stats, store.stored_release(engine, name))
         store.save_package(engine, data)
     except PACKAGE_PROBLEMS as error:
         first_line = (str(error).splitlines() or [type(error).__name__])[0]
@@ -41,32 +43,46 @@ def load_one(engine, name, fetch, stats):
     return True, describe(data)
 
 
-def load_all(engine, names, fetch):
-    """Load each name, printing progress. Returns how many loaded and failed."""
+def load_all(engine, names, fetch, tally):
+    """Load each name, printing progress and counting results in `tally`."""
     stats = http.new_stats()
-    loaded, width = 0, len(str(len(names)))
+    width = len(str(len(names)))
     for number, name in enumerate(names, start=1):
         worked, text = load_one(engine, name, fetch, stats)
-        loaded += worked
+        tally["loaded" if worked else "failed"] += 1
         print(f"[{number:>{width}}/{len(names)}] {name:<28} {text}", flush=True)
-    return loaded, len(names) - loaded
 
 
-def status_for(loaded, failed):
-    if loaded == 0:
+def status_for(tally, finished):
+    if not finished or tally["loaded"] == 0:
         return "failed"
-    return "partial" if failed else "success"
+    return "partial" if tally["failed"] else "success"
+
+
+def load_and_record(engine, names, fetch, tally):
+    """Load the packages inside a run record, which is closed even if the run is stopped."""
+    run_id = store.start_run(engine)
+    finished = False
+    try:
+        load_all(engine, names, fetch, tally)
+        finished = True
+    finally:  # runs also after Ctrl+C or an error
+        store.recount_dependents(engine)
+        store.finish_run(engine, run_id, tally["loaded"], status_for(tally, finished))
 
 
 def run(engine, names, fetch=pypi.fetch_package):
     """Returns the exit code: 0 if anything loaded."""
+    tally = {"loaded": 0, "failed": 0}
     try:
-        run_id = store.start_run(engine)
-        loaded, failed = load_all(engine, names, fetch)
-        store.recount_dependents(engine)
-        store.finish_run(engine, run_id, loaded, status_for(loaded, failed))
-        print(f"----\nLoaded: {loaded}   Failed: {failed}   "
+        load_and_record(engine, names, fetch, tally)
+        print(f"----\nLoaded: {tally['loaded']}   Failed: {tally['failed']}   "
               f"Stubs in database: {store.count_stubs(engine)}")
+    except KeyboardInterrupt:
+        return problem(
+            f"the load was stopped after {tally['loaded']} package(s).",
+            "Run the same command again to finish.",
+        )
     except OperationalError as error:
         return problem(
             common.describe_database_error(engine, error),
@@ -77,7 +93,7 @@ def run(engine, names, fetch=pypi.fetch_package):
             common.describe_database_error(engine, error),
             "Create the tables with `python -m src.jobs.setup_database`.",
         )
-    return 0 if loaded else 1
+    return 0 if tally["loaded"] else 1
 
 
 def main(arguments=None):

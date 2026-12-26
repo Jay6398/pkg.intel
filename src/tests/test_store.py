@@ -73,3 +73,22 @@ def test_run_record(engine):
         run = session.get(models.IngestRun, run_id)
         assert (run.job_name, run.packages_updated, run.status) == ("ingest", 7, "partial")
         assert run.started_at and run.finished_at
+
+
+def test_reloading_replaces_changed_links_without_duplicates(engine):
+    store.save_package(engine, package("a", dependencies={"b": None, "c": None},
+                                       maintainers=["ann", "bo"]))
+    store.save_package(engine, package("a", dependencies={"c": ">=2", "d": None},
+                                       maintainers=["bo"], version="2.0"))
+    assert links(engine) == [("a", "c", ">=2"), ("a", "d", None)]
+    assert find(engine, "a").latest_version == "2.0"
+    people = select(func.count()).select_from(models.PackageMaintainer)
+    assert rows(engine, people) == [(1,)]
+    assert rows(engine, select(func.count()).select_from(models.Maintainer)) == [(2,)]
+
+
+def test_stored_release(engine):
+    assert store.stored_release(engine, "a") is None
+    store.save_package(engine, package("a", dependencies={"stub": None}))
+    assert store.stored_release(engine, "a") == ("1.0", 1.5)
+    assert store.stored_release(engine, "stub") is None

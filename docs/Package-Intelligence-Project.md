@@ -222,7 +222,7 @@ erDiagram
     VULNERABILITY {
         int id PK
         int package_id FK
-        string osv_id "unique"
+        string osv_id "unique with package_id"
         string severity "low to critical"
         string affected_versions
         string fixed_version
@@ -233,6 +233,7 @@ erDiagram
         int id PK
         string username
         string source "pypi, npm or github"
+        bool is_organisation "a team, not one person"
     }
 
     PACKAGE_MAINTAINER {
@@ -289,6 +290,9 @@ erDiagram
 - `PACKAGE_USAGE` has one row per package, created when the package is stored. Deleting a package cascades to its usage row, edges, vulnerabilities and maintainer links (`ON DELETE CASCADE`).
 - `PACKAGE_DEPENDENCY.depends_on_id` may point to a package outside the stored set. Decided: store a stub row with `is_stub = true` (ecosystem and name only). Stubs are fetched fully only when someone opens them, and stubs that nothing references any more are removed by the cleanup job.
 - `FETCH_JOB` rows give the UI something to poll while a background add runs. `package_id` is empty until the add succeeds.
+- A vulnerability is unique per package and OSV ID, not per OSV ID alone, because one advisory can affect several packages (decided in the data foundation feature).
+- An owning organisation is stored as a maintainer with `is_organisation = true`, next to any people, so a team is not counted as one person.
+- A stub has no `source` until it is loaded in full.
 - `INGEST_RUN` and `CLEANUP_RUN` are logs. The UI reads `INGEST_RUN` to show "data last updated".
 
 ---
@@ -624,6 +628,10 @@ No decision in section 16 changed.
 - **Hosting memory (M10):** a host limited to 512 MB may be too small. Measure again on the real host before choosing it.
 - **Scale (M7):** 40 rows say little about search quality or speed with about 3,000 packages.
 - **Download size (feature 2):** reading PyPI package sizes downloaded 10.2 MB for 20 packages. At that rate, 1,500 packages would be roughly 750 MB.
+
+### Data foundation results (run 2026-12-26)
+
+The first 100 packages of the ranked list are loaded from PyPI: all 100 succeeded and every size was measured, with 113 dependency links and 2 stubs. The load took 3 minutes 26 seconds (10 of the packages were already stored). A second run took 2 minutes 32 seconds and left every count unchanged.
 
 **Postponed (decided 2026-12-25):** testing a hosted database (Supabase or Neon), and connecting to it from GitHub Actions, is not part of the spike. Development uses local Postgres, so nothing before the scheduled jobs needs it. It must be tested, and the result recorded here, before M7 starts.
 

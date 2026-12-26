@@ -33,6 +33,7 @@ class PackageData:
     last_release: date | None
     is_deprecated: bool
     warnings: list
+    size_unchanged: bool = False  # kept from the last run, not measured again
 
 
 def read_dependencies(lines, has_wheel):
@@ -102,12 +103,17 @@ def read_project_status(name, stats):
     return (data.get("project-status") or {}).get("status")
 
 
-def fetch_package(name, stats):
-    """Everything about one package, as PackageData."""
+def fetch_package(name, stats, known=None):
+    """Everything about one package, as PackageData.
+
+    `known` is the (version, size) already stored. The size is not measured again
+    if the version is the same and a size is stored.
+    """
     data = http.request(f"{config.PYPI_URL}/pypi/{name}/json", stats).json()
     info, files = data["info"], data["urls"]
     ownership = data.get("ownership") or {}
-    size = measure_size_mb(files, stats)
+    unchanged = known is not None and known[0] == info["version"] and known[1] is not None
+    size = known[1] if unchanged else measure_size_mb(files, stats)
     has_wheel = any(f["packagetype"] == "bdist_wheel" for f in files)
     uploads = [f["upload_time"][:10] for f in files]
     return PackageData(
@@ -121,4 +127,5 @@ def fetch_package(name, stats):
         last_release=date.fromisoformat(max(uploads)) if uploads else None,
         is_deprecated=is_deprecated(info, read_project_status(name, stats)),
         warnings=[] if size is not None else ["size not measured"],
+        size_unchanged=unchanged,
     )

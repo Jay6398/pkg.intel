@@ -42,11 +42,11 @@ the choices are in [research.md](./research.md).
 
 ## Constitution Check
 
-*Checked before research and again after design. Result: pass, with one recorded exception.*
+*Checked before research and again after design. Result: pass, with two recorded exceptions.*
 
 | Principle | Result | How the plan meets it |
 |---|---|---|
-| I. Simple Python | Pass | Small functions, a reason for every library |
+| I. Simple Python | Exception 2 | Small functions, a reason for every library |
 | II. Modular | Pass | `fetchers`, `db` and `jobs`; settings in one `config.py` |
 | III. Tested | Pass | A test file for each module |
 | IV. Database first | Pass | Repeatable loading; tables only through Alembic |
@@ -118,3 +118,4 @@ Constitution workflow rule 7 requires these changes to section 8, to be made dur
 | Exception | Why Needed | Simpler or Stricter Option Rejected Because |
 |-----------|------------|---------------------------------------------|
 | 1. The loader removes a package's old dependency and maintainer links with no dry run | They must match the source after a reload (FR-012). They are rebuilt in the same transaction | A dry run would not protect anything that cannot be fetched again |
+| 2. `upgrade()` in the first migration is longer than 50 lines | It is one flat list of table definitions that Alembic generates | Splitting it by hand would make it harder to compare with what Alembic generates |

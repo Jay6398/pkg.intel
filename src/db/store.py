@@ -86,6 +86,18 @@ def save_package(engine, data):
         )
 
 
+def stored_release(engine, name):
+    """(version, size) of a fully loaded package, or None."""
+    query = select(models.Package.latest_version, models.Package.size_mb).where(
+        models.Package.ecosystem == ECOSYSTEM,
+        models.Package.name == name,
+        models.Package.is_stub.is_(False),
+    )
+    with Session(engine) as session:
+        row = session.execute(query).first()
+    return tuple(row) if row else None
+
+
 def recount_dependents(engine):
     """Set how many stored packages depend on each package."""
     link = models.PackageDependency

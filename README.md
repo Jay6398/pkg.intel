@@ -2,7 +2,7 @@
 
 Search PyPI and npm packages in plain English. See size, dependencies, a risk score, a dependency graph, and lighter or safer alternatives.
 
-> Status: in development. Commands below describe the intended setup and may change as milestones land.
+> Status: in development. The database and the PyPI loader work. Search, risk scores and screens are not built yet.
 
 ## What it does
 - Semantic search: type "a lightweight alternative to pandas" and get ranked packages.
@@ -14,7 +14,7 @@ Search PyPI and npm packages in plain English. See size, dependencies, a risk sc
 - Windows, macOS or Linux
 - Python 3.11 or newer
 - Git
-- A free Supabase project (Postgres with pgvector)
+- PostgreSQL with pgvector (local for development; a free hosted database later)
 
 ## Setup (Windows PowerShell)
 
@@ -34,45 +34,36 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ## Configure
 1. Copy `.env.example` to `.env`.
-2. In Supabase, open the SQL editor and run:
-   ```sql
-   create extension if not exists vector;
-   ```
-3. Paste your Supabase connection string into `.env` as `DATABASE_URL`.
-4. Add a GitHub token as `GITHUB_TOKEN` (read-only, public data).
+2. Create two empty databases, for example `package_intel` and `package_intel_test`.
+3. Set `DATABASE_URL` to the first and `TEST_DATABASE_URL` to the second. The tests empty the second one, so its name must end in `_test`.
 
 Never commit `.env`.
 
 ## Create the tables
 
 ```powershell
-alembic upgrade head
+python -m src.jobs.setup_database
 ```
 
-## Load starter data
+## Load packages
 
 ```powershell
-python -m app.jobs.ingest --limit 50
+python -m src.jobs.ingest --limit 10   # a quick try
+python -m src.jobs.ingest              # the top 100
 ```
 
-Start with 50 packages to test, then raise the limit.
-
-## Run
-
-```powershell
-uvicorn app.api.main:app --reload
-streamlit run app/ui/main.py
-```
-
-The API runs at http://localhost:8000 and the UI at http://localhost:8501.
+The names come from `data/packages.csv`. To rebuild that list, run `python -m src.jobs.build_package_list`. Running a load again updates packages without creating duplicates.
 
 ## Test
 
 ```powershell
-pytest
+python -m pytest src
 ```
 
-## Scheduled jobs
+## Run the app (not built yet)
+The API and the screens come in later features.
+
+## Scheduled jobs (not built yet)
 GitHub Actions runs the weekly ingest, daily vulnerability refresh, monthly package-list rebuild, and the biweekly cleanup. See `.github/workflows/`.
 
 ## Project docs
