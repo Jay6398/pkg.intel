@@ -72,8 +72,8 @@ them fail. No test loads the real model or uses the internet.
 
 ## Phase 6: Polish
 
-- [ ] T029 [P] Record in `docs/Package-Intelligence-Project.md` the npm ranking, the ecosystem filter and language rules, and the measured results (plan.md "Decisions to record")
-- [ ] T030 Run `python -m pytest src` and every step of `specs/004-npm-ingestion/quickstart.md`
+- [X] T029 [P] Record in `docs/Package-Intelligence-Project.md` the npm ranking, the ecosystem filter and language rules, and the measured results (plan.md "Decisions to record")
+- [X] T030 Run `python -m pytest src` and every step of `specs/004-npm-ingestion/quickstart.md`
 
 ## Dependencies
 
