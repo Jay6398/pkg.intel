@@ -13,6 +13,9 @@
   font-size: 56px; letter-spacing: -.035em; overflow-wrap: anywhere;
 }
 .title .version { margin-left: 12px; color: var(--text-soft); font: 12px "JetBrains Mono", monospace; }
+/* solid here: the title sits on the blobs, where a see-through tag is too faint */
+.title .tag-npm { background: color-mix(in srgb, var(--risk-low) 15%, var(--card)); }
+.title .tag-pypi { background: color-mix(in srgb, var(--pypi-tint) 20%, var(--card)); }
 .title p { margin: 4px 0 0; max-width: 620px; color: var(--text-soft); font-size: 17px; }
 .install {
   display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; min-width: 0;
@@ -42,6 +45,16 @@
 .tile.risk .ring { width: 104px; height: 104px; }
 .tile.risk .ring > div { width: 86px; height: 86px; }
 .tile.risk .ring b { font-size: 32px; }
+
+.tile b small { font-size: 18px; color: var(--text-soft); }
+.tile b.zero { color: var(--primary); }
+.tile.risk:has(.risk-low), .tile.risk:has(.risk-medium), .tile.risk:has(.risk-high) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 10%, var(--card)), var(--card) 70%);
+  border-color: color-mix(in srgb, var(--tint) 30%, var(--border));
+}
+.tile.risk:has(.risk-low) { --tint: var(--risk-low); }
+.tile.risk:has(.risk-medium) { --tint: var(--risk-med); }
+.tile.risk:has(.risk-high) { --tint: var(--risk-high); }
 
 .panel { padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; }
 .panel h2 { margin: 0 0 16px; padding: 0; font-size: 18px; }

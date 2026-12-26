@@ -28,6 +28,16 @@ def nothing_to_draw(root_status):
     return "Its dependencies are not known."
 
 
+def not_loaded_note(nodes, levels):
+    """A name-only package has no stored links, so the graph stops there. Say so."""
+    count = sum(node["dependencies"] == "not loaded" for node in nodes
+                if 0 < node["level"] <= levels)
+    if not count:
+        return None
+    words = "is not loaded, so its" if count == 1 else "are not loaded, so their"
+    return f"{count} of these {words} own dependencies are not shown."
+
+
 def depends_on(reply, ecosystem, name, search):
     if reply.state != "ok":
         st.html(components.message(reply.message))
@@ -43,6 +53,9 @@ def depends_on(reply, ecosystem, name, search):
     draw(name, data["nodes"], data["links"], "level", ecosystem, "needs", search, chosen)
     if data["truncated"] or any(node["level"] > chosen for node in data["nodes"]):
         st.html(components.message("There are more levels below."))
+    note = not_loaded_note(data["nodes"], chosen)
+    if note:
+        st.html(components.message(note))
 
 
 def depended_on_by(reply, ecosystem, name, search):
@@ -63,10 +76,12 @@ def depended_on_by(reply, ecosystem, name, search):
 def show(ecosystem, name, needs, needed, search):
     """`needs` and `needed` are functions that ask the API, so only the shown one is called."""
     with st.container(key="graph_card", border=True):
-        st.html('<h2 class="card-title">Dependency graph</h2>')
         st.session_state.setdefault("direction", DIRECTIONS[0])
-        direction = st.segmented_control("Direction", DIRECTIONS, key="direction", required=True,
-                                         label_visibility="collapsed")
+        with st.container(horizontal=True, horizontal_alignment="distribute",
+                          vertical_alignment="center"):
+            st.html('<h2 class="card-title">Dependency graph</h2>', width="content")
+            direction = st.segmented_control("Direction", DIRECTIONS, key="direction",
+                                             required=True, label_visibility="collapsed")
         if direction == DIRECTIONS[0]:
             depends_on(needs(), ecosystem, name, search)
         else:

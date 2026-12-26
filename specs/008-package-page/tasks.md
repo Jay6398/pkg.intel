@@ -130,15 +130,15 @@ decision 2).
 
 ## Phase 7: Polish
 
-- [ ] T030 Work through `specs/008-package-page/quickstart.md` in a browser, both themes and 360px, compare with
+- [X] T030 Work through `specs/008-package-page/quickstart.md` in a browser, both themes and 360px, compare with
       `docs/design/dark-package.png` and `light-package.png`
-- [ ] T031 Measure text contrast, including over the blobs, and check keyboard focus on every control in
+- [X] T031 Measure text contrast, including over the blobs, and check keyboard focus on every control in
       `src/ui/package.css`
-- [ ] T032 Open every stored package through `GET /packages` and the two graph addresses without an error, time
+- [X] T032 Open every stored package through `GET /packages` and the two graph addresses without an error, time
       them, and compare 5 per ecosystem with `specs/008-package-page/data-model.md` tables in the database
-- [ ] T033 [P] Update `README.md`, `docs/design.md` and `docs/Package-Intelligence-Project.md` (endpoint, page,
+- [X] T033 [P] Update `README.md`, `docs/design.md` and `docs/Package-Intelligence-Project.md` (endpoint, page,
       results)
-- [ ] T034 Run `python -m pytest` over `src/` and record the result in `docs/Package-Intelligence-Project.md`
+- [X] T034 Run `python -m pytest` over `src/` and record the result in `docs/Package-Intelligence-Project.md`
 
 ## Dependencies & Execution Order
 

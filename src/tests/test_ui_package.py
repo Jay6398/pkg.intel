@@ -33,7 +33,7 @@ def details(**changes):
 
 def test_tiles():
     html = package_parts.tiles(details(), TODAY)
-    for words in ("28 MB", ">4<", "2w ago", ">14<", ">LOW<"):
+    for words in ("28<small> MB</small>", ">4<", "2w<small> ago</small>", ">14<", ">LOW<"):
         assert words in html
 
 
@@ -240,3 +240,18 @@ def test_similar_cards_show_number_word_and_colour():
 def test_bar_colour(part, points, colour):
     most = {"vulnerabilities": 35, "depth": 15, "maintainers": 20}[part]
     assert f'class="{colour}"' in package_parts.bar(reason(part, points, most, "x"))
+
+
+@pytest.mark.parametrize("missing,words", [
+    (1, "1 of these is not loaded, so its own dependencies are not shown."),
+    (2, "2 of these are not loaded, so their own dependencies are not shown."),
+])
+def test_says_how_many_are_not_loaded(served, monkeypatch, missing, words):
+    stubs = [graph_node(f"stub{i}", 1, dependencies="not loaded") for i in range(missing)]
+    data = graph_data(nodes=[graph_node("httpx", 0), *stubs], links=[])
+    monkeypatch.setattr(api_client, "graph", lambda e, n: api_client.Reply("ok", data=data))
+    assert words in drawn(page(package="pypi/httpx"))
+
+
+def test_no_note_when_all_are_loaded(served):
+    assert "not loaded" not in drawn(page(package="pypi/httpx"))

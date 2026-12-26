@@ -29,6 +29,7 @@ On narrow screens everything stacks; tiles are two across.
 | No maintainers | "No maintainers published." |
 | No similar | "No similar package found." |
 | Dependencies unknown | "Its dependencies are not known." |
+| Some listed are name-only | "N of these are not loaded, so their own dependencies are not shown." |
 | More than drawn | "Showing 40 of N. All are in the list below." |
 | Deeper than the chosen level, or than 3 | "There are more levels below." |
 | Blast radius | "N stored packages depend on this, M directly. Counts only the packages stored in this app." |

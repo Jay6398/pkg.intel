@@ -52,7 +52,14 @@ def sentence(details):
 
 
 def tile(label, value):
-    return f'<div class="tile"><span class="label">{label}</span><b>{escape(value)}</b></div>'
+    """A number is shown large and its unit small, as in "28 MB". Zero is highlighted."""
+    number, _, unit = value.partition(" ")
+    if number[:1].isdigit() or number.startswith("<"):
+        shown = escape(number) + (f"<small> {escape(unit)}</small>" if unit else "")
+    else:
+        shown = escape(value)  # words such as "size unknown" stay together
+    zero = ' class="zero"' if value == "0" else ""
+    return f'<div class="tile"><span class="label">{label}</span><b{zero}>{shown}</b></div>'
 
 
 def tiles(details, today):
