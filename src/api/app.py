@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from src import common, config
 from src.db import session
+from src.graph import service as graph_service
 from src.search import engine as search_engine
 from src.search import model as search_model
 
@@ -26,7 +27,8 @@ PROBLEMS = {
                                      "Run `python -m src.jobs.prepare_search`."),
     search_model.ModelError: (503, "The search model could not be loaded. "
                                    "Check the terminal where the app is running."),
-    Exception: (500, "Something went wrong while searching."),
+    graph_service.NotTracked: (404, "This package is not tracked."),
+    Exception: (500, "Something went wrong."),
 }
 
 
@@ -50,6 +52,21 @@ def try_loading(model_loader):
     except search_model.ModelError as error:
         print(f"Problem: {error}")
         return None
+
+
+def add_graph_endpoints(app):
+    # ":path" lets the name contain "/", as scoped npm names such as @types/node do.
+    @app.get("/graph/{ecosystem}/{name:path}")
+    def graph(request: Request, ecosystem: str, name: str):
+        if ecosystem not in config.ECOSYSTEMS:
+            return error_answer(422, ECOSYSTEM_RULE)
+        return graph_service.dependency_graph(request.app.state.engine, ecosystem, name)
+
+    @app.get("/blast-radius/{ecosystem}/{name:path}")
+    def blast_radius(request: Request, ecosystem: str, name: str):
+        if ecosystem not in config.ECOSYSTEMS:
+            return error_answer(422, ECOSYSTEM_RULE)
+        return graph_service.blast_radius(request.app.state.engine, ecosystem, name)
 
 
 def create_app(engine=None, model_loader=search_model.load_model):
@@ -82,6 +99,7 @@ def create_app(engine=None, model_loader=search_model.load_model):
                                       query, limit, ecosystem=ecosystem)
         return {"query": query, **asdict(answer)}
 
+    add_graph_endpoints(app)
     return app
 
 

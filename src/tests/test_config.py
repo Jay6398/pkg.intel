@@ -23,3 +23,7 @@ def test_ecosystems_and_fixed_npm_addresses():
 def test_fixed_risk_data_addresses():
     assert config.OSV_URL == "https://api.osv.dev/v1"
     assert config.DEPSDEV_URL == "https://api.deps.dev/v3"
+
+
+def test_graph_level_limit():
+    assert config.GRAPH_MAX_LEVELS == 3

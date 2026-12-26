@@ -35,6 +35,8 @@ MAX_QUERY_LENGTH = 200
 MIN_CLOSENESS = 0.37  # below this is no good match; set from data/test_queries.json
 TEST_QUERIES_PATH = ROOT_DIR / "data" / "test_queries.json"
 
+GRAPH_MAX_LEVELS = 3  # how far a dependency graph goes; direct dependencies are level 1
+
 # Dependencies are judged for one fixed system, so every computer gives the same answer.
 REFERENCE_SYSTEM = {
     "python_version": "3.12", "python_full_version": "3.12.0", "sys_platform": "linux",

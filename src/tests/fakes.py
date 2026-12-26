@@ -104,3 +104,13 @@ def store_package(engine, name, numbers=None, **changes):
                    models.Package.ecosystem == changes.get("ecosystem", "pypi"))
             .values(embedding=vector(*numbers), embedded_from="test")
         )
+
+
+def store_links(engine, links, ecosystem="pypi"):
+    """Store {name: [names it needs]}. A name that only appears in a list becomes a stub.
+
+    A value of None stands for a package whose dependency list is not published.
+    """
+    for name, needs in links.items():
+        wanted = None if needs is None else {other: "" for other in needs}
+        store.save_package(engine, package(name, ecosystem=ecosystem, dependencies=wanted))
