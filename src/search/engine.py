@@ -1,5 +1,6 @@
 """Puts one search together: read the query, choose what to compare, collect results."""
 from dataclasses import dataclass
+from datetime import date
 
 from src import config
 from src.db import search_store
@@ -28,6 +29,7 @@ class SearchResult:
     risk_score: int | None  # 0 to 100; None means not scored, never zero
     risk_label: str
     risk_reasons: list
+    last_release: date | None
 
 
 @dataclass
@@ -43,6 +45,7 @@ def to_result(row, closeness):
     return SearchResult(
         row.ecosystem, row.name, row.summary, row.size_mb, row.direct_dependency_count,
         round(float(closeness), 3), total, risk.label(total), row.risk_reasons or [],
+        row.last_release,
     )
 
 

@@ -18,22 +18,22 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `streamlit==1.68.0` to `requirements.txt` with a one-line comment, install with
+- [X] T001 Add `streamlit==1.68.0` to `requirements.txt` with a one-line comment, install with
       `python -m pip install -r requirements.txt`, and check the existing tests still pass
-- [ ] T002 [P] Add `API_URL = "http://127.0.0.1:8000"` (the default only),
+- [X] T002 [P] Add `API_URL = "http://127.0.0.1:8000"` (the default only),
       `SEARCH_TIMEOUT_SECONDS = 30` and `STATUS_TIMEOUT_SECONDS = 5` to `src/config.py`; add a commented
       `API_URL` line to `.env.example`
-- [ ] T003 [P] Create `.streamlit/config.toml` with the dark theme from `docs/design.md` section 7, `headless`
+- [X] T003 [P] Create `.streamlit/config.toml` with the dark theme from `docs/design.md` section 7, `headless`
       left unset, `client.toolbarMode = "minimal"`,
       `client.showErrorDetails = "none"` (crash details must not reach the browser, FR-011) and
       `browser.gatherUsageStats = false`
-- [ ] T004 [P] Create the empty package `src/ui/__init__.py`
+- [X] T004 [P] Create the empty package `src/ui/__init__.py`
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T005 Test every branch of `src/ui/api_client.py` in `src/tests/test_ui_client.py` with a pretend
+- [X] T005 Test every branch of `src/ui/api_client.py` in `src/tests/test_ui_client.py` with a pretend
       `requests.get`: a `.env` value for `API_URL` is used, and no message contains an address
-- [ ] T006 Create `src/ui/api_client.py` with a `Reply(state, data, message)` dataclass (data-model.md,
+- [X] T006 Create `src/ui/api_client.py` with a `Reply(state, data, message)` dataclass (data-model.md,
       `Reply.state`) and `search(query, ecosystem)`: 200 is `ok`; 422 is `refused` with the API's `error`;
       another error status with an `error` sentence is `unavailable` with that sentence; no connection, timeout or
       unreadable answer is `unavailable` with the fixed sentence in `contracts/page.md`. It never raises and
@@ -50,33 +50,33 @@ variables; every value from the API is passed through `html.escape` (research.md
 
 ### Tests
 
-- [ ] T007 [P] [US1] In `src/tests/test_api.py`, `src/tests/test_search_engine.py` and `src/tests/fakes.py`,
+- [X] T007 [P] [US1] In `src/tests/test_api.py`, `src/tests/test_search_engine.py` and `src/tests/fakes.py`,
       expect `last_release` in each result (`contracts/api.md`), both when stored and when `null`, including a
       query that is only a package name
-- [ ] T008 [P] [US1] Create `src/tests/test_ui_components.py`: size, dependency and age texts including every
+- [X] T008 [P] [US1] Create `src/tests/test_ui_components.py`: size, dependency and age texts including every
       unknown value; risk ring for low, medium, high and not scored; every reason listed with its points or `?`;
       markup in a name, summary, reason or message comes out escaped
-- [ ] T009 [P] [US1] Create `src/tests/test_ui_page.py` with `AppTest` and a pretend `api_client`: no search
+- [X] T009 [P] [US1] Create `src/tests/test_ui_page.py` with `AppTest` and a pretend `api_client`: no search
       before a query; submitting shows cards and fills `q`; choosing npm searches npm at once with the
       last submitted query; opening with `q` and
       `ecosystem` searches at once; an unknown `ecosystem` means All; a left-out message is shown
 
 ### Implementation
 
-- [ ] T010 [US1] Read `Package.last_release` in `details()` and `nearest()` in `src/db/search_store.py`, and add
+- [X] T010 [US1] Read `Package.last_release` in `details()` and `nearest()` in `src/db/search_store.py`, and add
       `SearchResult.last_release` to `to_result()` in `src/search/engine.py` (data-model.md,
       `SearchResult.last_release`)
-- [ ] T011 [P] [US1] Create `src/ui/styles.css`: dark variables from `docs/design.md` 10.3, fonts, header, hero,
+- [X] T011 [P] [US1] Create `src/ui/styles.css`: dark variables from `docs/design.md` 10.3, fonts, header, hero,
       search box, chips, buttons, card grid (two columns, one under 700px), risk ring, tags, `<details>`, lime
       focus outlines, no hover lift when reduced motion is set; the two blurred blobs;
       page width at most 1120px with 40px sides (16px on phones); under 700px a 40px headline and chips that
       scroll sideways; style Streamlit's own widgets with the variables
-- [ ] T012 [P] [US1] Create `src/ui/components.py`: pure functions returning HTML for the hero (wording in
+- [X] T012 [P] [US1] Create `src/ui/components.py`: pure functions returning HTML for the hero (wording in
       research.md, decision 8), match count line, message, risk ring, card and card grid
       (`contracts/page.md`, "A card"); the age text is short, such as `2w ago`, and takes `today` as a parameter
-- [ ] T013 [US1] Create `src/ui/theme.py` with `apply_theme()` that loads `styles.css` with `st.html` (dark only
+- [X] T013 [US1] Create `src/ui/theme.py` with `apply_theme()` that loads `styles.css` with `st.html` (dark only
       for now)
-- [ ] T014 [US1] Create `src/ui/app.py`: wide page; theme; hero; an `st.form` with the query box and Search
+- [X] T014 [US1] Create `src/ui/app.py`: wide page; theme; hero; an `st.form` with the query box and Search
       button; an `st.segmented_control` outside the form for All, PyPI, npm
       (`required=True`, All by default) that searches at once with the last submitted query; read and write `q` and
       `ecosystem` with `st.query_params` (FR-002a); keep the last `ok` answer in `st.session_state` keyed by query
