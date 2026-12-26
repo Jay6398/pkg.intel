@@ -87,3 +87,21 @@ def test_status(monkeypatch):
 def test_status_that_fails_is_unknown(monkeypatch, answer):
     serve(monkeypatch, answer)
     assert api_client.status() is None
+
+
+def test_package(monkeypatch):
+    calls = serve(monkeypatch, FakeResponse(200, {"name": "@babel/core"}))
+    assert api_client.package("npm", "@babel/core").state == "ok"
+    assert calls[0][0] == "http://127.0.0.1:8000/packages/npm/@babel/core"
+    api_client.package("pypi", "a b?c")
+    assert calls[1][0].endswith("/packages/pypi/a%20b%3Fc")
+
+
+@pytest.mark.parametrize("answer,state", [
+    (FakeResponse(404, {"error": "This package is not tracked."}), "missing"),
+    (FakeResponse(404, {"detail": "Not Found"}), "unavailable"),  # an API without this address
+    (requests.ConnectionError("refused"), "unavailable"),
+])
+def test_package_problems(monkeypatch, answer, state):
+    serve(monkeypatch, answer)
+    assert api_client.package("pypi", "x").state == state

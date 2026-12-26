@@ -6,6 +6,7 @@ from src import config
 from src.ui import theme
 
 CSS = theme.STYLES.read_text(encoding="utf-8")
+MORE_CSS = theme.PACKAGE_STYLES.read_text(encoding="utf-8")  # uses the variables, defines none
 # The two blocks that define the variables, found by their selectors.
 BLOCKS = {
     "dark": re.search(r':root, \[data-theme="dark"\] \{(.*?)\n\}', CSS, re.S),
@@ -68,7 +69,7 @@ def test_text_contrast(name):
 
 
 def test_no_colour_is_written_outside_the_variable_blocks():
-    rest = CSS
+    rest = CSS + MORE_CSS
     for block in BLOCKS.values():
         rest = rest.replace(block.group(0), "")
     for path in (config.ROOT_DIR / "src" / "ui").glob("*.py"):

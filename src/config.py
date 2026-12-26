@@ -36,6 +36,8 @@ MIN_CLOSENESS = 0.37  # below this is no good match; set from data/test_queries.
 TEST_QUERIES_PATH = ROOT_DIR / "data" / "test_queries.json"
 
 GRAPH_MAX_LEVELS = 3  # how far a dependency graph goes; direct dependencies are level 1
+GRAPH_DRAW_LIMIT = 40  # most packages drawn around one; all of them are listed
+SIMILAR_COUNT = 3  # similar packages on a package page
 
 # The page
 API_URL = "http://127.0.0.1:8000"  # default only; the API_URL environment variable wins

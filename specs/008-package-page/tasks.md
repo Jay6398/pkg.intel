@@ -19,17 +19,17 @@ decision 2).
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Add `GRAPH_DRAW_LIMIT = 40` and `SIMILAR_COUNT = 3` to `src/config.py`
-- [ ] T002 [P] Create the empty package `src/details/__init__.py`
+- [X] T001 [P] Add `GRAPH_DRAW_LIMIT = 40` and `SIMILAR_COUNT = 3` to `src/config.py`
+- [X] T002 [P] Create the empty package `src/details/__init__.py`
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T003 Write `src/tests/test_ui_links.py`: building a package address keeps `q` and `ecosystem`; scoped names
+- [X] T003 Write `src/tests/test_ui_links.py`: building a package address keeps `q` and `ecosystem`; scoped names
       round-trip; `parse_package` rejects a missing ecosystem, an unknown one, `..`, `?`, `#`, spaces and names over
       214 characters
-- [ ] T004 Create `src/ui/links.py`: `package_link(ecosystem, name, q, chip)`, `back_link(q, chip)` and
+- [X] T004 Create `src/ui/links.py`: `package_link(ecosystem, name, q, chip)`, `back_link(q, chip)` and
       `parse_package(value)`, which returns (ecosystem, name) or None. Only a valid name may reach an API address
-- [ ] T005 Move the search view from `src/ui/app.py` to `src/ui/search_view.py` without changing behaviour; `app.py`
+- [X] T005 Move the search view from `src/ui/app.py` to `src/ui/search_view.py` without changing behaviour; `app.py`
       keeps page setup, theme and the top bar, and picks the view from `package` in the address. Existing tests in
       `src/tests/test_ui_page.py` must pass unchanged
 
@@ -43,31 +43,31 @@ decision 2).
 
 ### Tests
 
-- [ ] T006 [P] [US1] Create `src/tests/test_package_api.py` for `GET /packages/...` (contracts/api.md): facts,
+- [X] T006 [P] [US1] Create `src/tests/test_package_api.py` for `GET /packages/...` (contracts/api.md): facts,
       naming rules, scoped names, stub, not tracked, unknown values, unknown score parts, database errors
-- [ ] T007 [P] [US1] Create `src/tests/test_ui_package.py`: tiles with unknown values, the sentence (research.md,
+- [X] T007 [P] [US1] Create `src/tests/test_ui_package.py`: tiles with unknown values, the sentence (research.md,
       decision 7), five score bars, both install commands, escaped markup; with `AppTest` and a pretend client:
       facts shown, not tracked, stub, loading failure, the back link
-- [ ] T008 [P] [US1] In `src/tests/test_ui_client.py` test `package()`: ok, 404, unavailable, and the name encoded
+- [X] T008 [P] [US1] In `src/tests/test_ui_client.py` test `package()`: ok, 404, unavailable, and the name encoded
       in the path; in `src/tests/test_ui_components.py` expect a card's name to link to its page
 
 ### Implementation
 
-- [ ] T009 [US1] Create `src/db/package_store.py`: `get_package(engine, ecosystem, name)` and
+- [X] T009 [US1] Create `src/db/package_store.py`: `get_package(engine, ecosystem, name)` and
       `names(engine, ecosystem)`
-- [ ] T010 [US1] Create `src/details/service.py`: find by exact name, then by `search.names.lookup_key`; raise the
+- [X] T010 [US1] Create `src/details/service.py`: find by exact name, then by `search.names.lookup_key`; raise the
       graph module's `NotTracked`; return the facts with data-model.md `Details.loaded`, and reasons with
       `Reason.points` and `Reason.max` (research.md, decision 6)
-- [ ] T011 [US1] Add `GET /packages/{ecosystem}/{name:path}` to `src/api/app.py`
-- [ ] T012 [US1] Add `package(ecosystem, name)` to `src/ui/api_client.py`; a 404 is its own reply state,
+- [X] T011 [US1] Add `GET /packages/{ecosystem}/{name:path}` to `src/api/app.py`
+- [X] T012 [US1] Add `package(ecosystem, name)` to `src/ui/api_client.py`; a 404 is its own reply state,
       `missing`; the unavailable sentence is the one in contracts/page.md
-- [ ] T013 [US1] Make a card's name a link in `src/ui/components.py`, passing `q` and the chip from
+- [X] T013 [US1] Make a card's name a link in `src/ui/components.py`, passing `q` and the chip from
       `src/ui/search_view.py`. Every later package link (graph, list, similar) passes the same two on (FR-003)
-- [ ] T014 [US1] Create `src/ui/package_parts.py`: heading, install command with its Copy button (research.md,
+- [X] T014 [US1] Create `src/ui/package_parts.py`: heading, install command with its Copy button (research.md,
       decision 4), four tiles, score bars (green, the
       maintainers bar amber to orange, as in `docs/design.md` section 4), messages from contracts/page.md. A
       name-only package shows only the heading, its message and "Depended on by"
-- [ ] T015 [US1] Create `src/ui/package_view.py` and `src/ui/package.css`; load both style files in
+- [X] T015 [US1] Create `src/ui/package_view.py` and `src/ui/package.css`; load both style files in
       `src/ui/theme.py`; add "Back to results" to the top bar in `src/ui/app.py`; extend the no-hex and variable
       tests in `src/tests/test_ui_theme.py` to `package.css`
 
