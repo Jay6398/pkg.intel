@@ -54,19 +54,19 @@ them fail. No test loads the real model or uses the internet.
 
 **Independent test**: The three requests in quickstart.md.
 
-- [ ] T016 [US3] Add npm and cross-ecosystem queries to `data/test_queries.json` from stored names and summaries, **before any two-ecosystem search is run** (FR-017): a new group `npm` of at least 10 queries, with `"ecosystem:name"` expected answers, and `"ecosystem": "pypi"` on every existing query
-- [ ] T017 [P] [US3] Write `src/tests/test_names.py` and `src/tests/test_language.py`: PyPI and npm matching, `lodash.debounce` against `lodash-debounce`, a name in both; each wording of research.md section 6, "JavaScript parser", "parser for JavaScript", "for Python files", two languages
-- [ ] T018 [P] [US3] Add to `src/tests/test_search_query.py`: scoped names, a comparison with a name stored in both, and the existing cases with the new catalogue
-- [ ] T019 [US3] Add to `src/tests/test_search_engine.py` and `src/tests/test_api.py`: results carry `ecosystem`; the setting and the language limit results; the setting wins with a note; both same-named packages come first and the rest are ranked against both descriptions; "express in Python" returns only PyPI packages; a comparison leaves the name out of both; another `ecosystem` value gives 422 with its own sentence
-- [ ] T020 [P] [US3] Write `src/search/names.py`: build an index of stored `(ecosystem, name)` pairs and look a word up by each ecosystem's rule (FR-012, data-model.md "Search")
-- [ ] T021 [P] [US3] Write `src/search/language.py`: return the asked ecosystem, or none, and the query without the language wording (FR-014)
-- [ ] T022 [US3] Update `src/search/query.py` to allow scoped names and use `names.py` (FR-013)
-- [ ] T023 [US3] Update `src/db/search_store.py`: cover both ecosystems, take an optional ecosystem, and identify packages by ecosystem and name
-- [ ] T024 [US3] Update `src/search/engine.py`: the ecosystem setting, then language, then both; notes and `ecosystem` on each result, as in contracts/search.md (FR-011, FR-014, FR-015)
-- [ ] T025 [US3] Add the `ecosystem` parameter to `GET /search` in `src/api/app.py`
-- [ ] T026 [US3] Show the ecosystem in `src/jobs/prepare_search.py`, with an npm case in `src/tests/test_prepare_search.py` (FR-010)
-- [ ] T027 [US3] Update `src/jobs/check_search.py` and `src/tests/test_check_search.py`: per-query `ecosystem`, expected answers written as `ecosystem:name` (bare names still match), and a criterion labelled `npm` for the `npm` group (SC-005 of this spec; the existing SC-005 label stays the speed check)
-- [ ] T028 [US3] Run `python -m src.jobs.prepare_search` and `python -m src.jobs.check_search`, and the quickstart.md requests; record SC-005 and SC-006 and how the PyPI queries compare with before
+- [X] T016 [US3] Add npm and cross-ecosystem queries to `data/test_queries.json` from stored names and summaries, **before any two-ecosystem search is run** (FR-017): a new group `npm` of at least 10 queries, with `"ecosystem:name"` expected answers, and `"ecosystem": "pypi"` on every existing query
+- [X] T017 [P] [US3] Write `src/tests/test_names.py` and `src/tests/test_language.py`: PyPI and npm matching, `lodash.debounce` against `lodash-debounce`, a name in both; each wording of research.md section 6, "JavaScript parser", "parser for JavaScript", "for Python files", two languages
+- [X] T018 [P] [US3] Add to `src/tests/test_search_query.py`: scoped names, a comparison with a name stored in both, and the existing cases with the new catalogue
+- [X] T019 [US3] Add to `src/tests/test_search_engine.py` and `src/tests/test_api.py`: results carry `ecosystem`; the setting and the language limit results; the setting wins with a note; both same-named packages come first and the rest are ranked against both descriptions; "express in Python" returns only PyPI packages; a comparison leaves the name out of both; another `ecosystem` value gives 422 with its own sentence
+- [X] T020 [P] [US3] Write `src/search/names.py`: build an index of stored `(ecosystem, name)` pairs and look a word up by each ecosystem's rule (FR-012, data-model.md "Search")
+- [X] T021 [P] [US3] Write `src/search/language.py`: return the asked ecosystem, or none, and the query without the language wording (FR-014)
+- [X] T022 [US3] Update `src/search/query.py` to allow scoped names and use `names.py` (FR-013)
+- [X] T023 [US3] Update `src/db/search_store.py`: cover both ecosystems, take an optional ecosystem, and identify packages by ecosystem and name
+- [X] T024 [US3] Update `src/search/engine.py`: the ecosystem setting, then language, then both; notes and `ecosystem` on each result, as in contracts/search.md (FR-011, FR-014, FR-015)
+- [X] T025 [US3] Add the `ecosystem` parameter to `GET /search` in `src/api/app.py`
+- [X] T026 [US3] Show the ecosystem in `src/jobs/prepare_search.py`, with an npm case in `src/tests/test_prepare_search.py` (FR-010)
+- [X] T027 [US3] Update `src/jobs/check_search.py` and `src/tests/test_check_search.py`: per-query `ecosystem`, expected answers written as `ecosystem:name` (bare names still match), and a criterion labelled `npm` for the `npm` group (SC-005 of this spec; the existing SC-005 label stays the speed check)
+- [X] T028 [US3] Run `python -m src.jobs.prepare_search` and `python -m src.jobs.check_search`, and the quickstart.md requests; record SC-005 and SC-006 and how the PyPI queries compare with before
 
 **Checkpoint**: Search covers both ecosystems.
 

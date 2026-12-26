@@ -14,6 +14,7 @@ from src.search import model as search_model
 
 QUERY_RULE = f"The query must be between 1 and {config.MAX_QUERY_LENGTH} characters."
 LIMIT_RULE = f"The limit must be a whole number from 1 to {config.MAX_RESULTS}."
+ECOSYSTEM_RULE = "The ecosystem must be pypi or npm."
 
 # Fixed sentences, so an answer can never contain a password or an address.
 PROBLEMS = {
@@ -68,14 +69,17 @@ def create_app(engine=None, model_loader=search_model.load_model):
 
     @app.get("/search")
     def search(request: Request, q: str = "",
-               limit: int = Query(config.DEFAULT_RESULTS, ge=1, le=config.MAX_RESULTS)):
+               limit: int = Query(config.DEFAULT_RESULTS, ge=1, le=config.MAX_RESULTS),
+               ecosystem: str | None = None):
         query = q.strip()
         if not 1 <= len(query) <= config.MAX_QUERY_LENGTH:
             return error_answer(422, QUERY_RULE)
+        if ecosystem is not None and ecosystem not in config.ECOSYSTEMS:
+            return error_answer(422, ECOSYSTEM_RULE)
         if request.app.state.model is None:
             raise search_model.ModelError
         answer = search_engine.search(request.app.state.engine, request.app.state.model,
-                                      query, limit)
+                                      query, limit, ecosystem=ecosystem)
         return {"query": query, **asdict(answer)}
 
     return app

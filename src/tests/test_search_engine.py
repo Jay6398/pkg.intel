@@ -150,3 +150,66 @@ def test_a_named_package_is_kept_when_the_others_are_dropped(engine, monkeypatch
     monkeypatch.setattr(config, "MIN_CLOSENESS", 0.99)
     add_three(engine)
     assert names(search_engine.search(engine, FakeModel(), "far", 10)) == ["far"]
+
+
+def add_two_ecosystems(engine):
+    store_package(engine, "express", (1, 0), ecosystem="npm", summary="web server")
+    store_package(engine, "koa", (1, 0.1), ecosystem="npm")
+    store_package(engine, "fastapi", (1, 0.2))
+
+
+def labels(answer):
+    return [f"{result.ecosystem}:{result.name}" for result in answer.results]
+
+
+def test_both_ecosystems_by_default(engine):
+    add_two_ecosystems(engine)
+    answer = search_engine.search(engine, MODEL, "colour", 10)
+    assert labels(answer) == ["npm:express", "npm:koa", "pypi:fastapi"]
+
+
+def test_the_setting_limits_the_results(engine):
+    add_two_ecosystems(engine)
+    answer = search_engine.search(engine, MODEL, "colour", 10, ecosystem="pypi")
+    assert labels(answer) == ["pypi:fastapi"] and answer.message is None
+
+
+def test_the_language_limits_the_results(engine):
+    add_two_ecosystems(engine)
+    fake = FakeModel({"web server": (1, 0)})
+    answer = search_engine.search(engine, fake, "Python equivalent of express", 10)
+    assert labels(answer) == ["pypi:fastapi"] and answer.left_out == ["express"]
+    assert fake.texts == ["web server"]
+
+
+def test_the_setting_wins_over_the_language(engine):
+    add_two_ecosystems(engine)
+    answer = search_engine.search(engine, FakeModel(), "Python equivalent of express", 10,
+                                  ecosystem="npm")
+    assert labels(answer) == ["npm:koa"]
+    assert "language in the query was ignored" in answer.message
+
+
+def test_a_name_in_both_comes_first_twice(engine):
+    add_two_ecosystems(engine)
+    store_package(engine, "express", (0, 1), summary="other thing")
+    fake = FakeModel()
+    answer = search_engine.search(engine, fake, "express", 10)
+    assert labels(answer)[:2] == ["npm:express", "pypi:express"]
+    assert [r.closeness for r in answer.results[:2]] == [1.0, 1.0]
+    assert fake.texts == ["web server. other thing"]  # ranked against both descriptions
+    assert labels(search_engine.search(engine, FakeModel(), "express", 1)) == ["npm:express"]
+
+
+def test_a_comparison_leaves_the_name_out_of_both(engine):
+    add_two_ecosystems(engine)
+    store_package(engine, "express", (0, 1))
+    answer = search_engine.search(engine, FakeModel(), "alternative to express", 10)
+    assert sorted(labels(answer)) == ["npm:koa", "pypi:fastapi"]
+    assert answer.left_out == ["express"]
+
+
+def test_a_name_with_another_language(engine):
+    add_two_ecosystems(engine)
+    answer = search_engine.search(engine, FakeModel(), "express in Python", 10)
+    assert labels(answer) == ["pypi:fastapi"]

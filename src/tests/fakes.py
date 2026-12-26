@@ -98,6 +98,7 @@ def store_package(engine, name, numbers=None, **changes):
     with engine.begin() as connection:
         connection.execute(
             update(models.Package)
-            .where(models.Package.name == name)
+            .where(models.Package.name == name,
+                   models.Package.ecosystem == changes.get("ecosystem", "pypi"))
             .values(embedding=vector(*numbers), embedded_from="test")
         )

@@ -67,3 +67,27 @@ Measured against the live sources on 2026-12-26.
 - Dependencies match deps.dev for `express`, `lodash` and `react`. deps.dev had none yet for `axios` and
   `@babel/core`, so those match npm's version document only.
 - Weekly downloads come from npm's only download source and have not been checked independently.
+
+## 8. Search results (2026-12-26)
+
+100 npm packages prepared in 21 seconds. The 100 PyPI packages were not redone.
+
+| Criterion | Target | Measured |
+|---|---|---|
+| SC-005: npm and cross-ecosystem queries, expected package in the top 5 | 8 of 10 | Pass, 13 of 14 |
+| SC-006: queries answered in under 1 second | 95% | Pass, 44 of 44 |
+
+The 30 existing queries, limited to PyPI:
+
+| Search criterion | Before | Now |
+|---|---|---|
+| Ordinary queries, expected package in the top 5 | 10 of 12 | 10 of 12 |
+| Comparisons that leave the named package out | 12 of 12 | 12 of 12 |
+| Comparisons with an expected alternative in the top 5 | 8 of 12 (fail) | 8 of 12 (fail, unchanged) |
+| No-match queries that say so | 6 of 6 | 6 of 6 |
+
+- **The one npm miss:** "JavaScript alternative to pytest" returns nothing. `sinon` came closest at 0.30, under the
+  minimum of 0.37.
+- **Weak answer:** "Python equivalent of express" puts `fastapi` fourth, behind three HTTP clients. It counts as a
+  pass, but it is not a good answer.
+- **One result only:** "date handling" limited to npm returns just `moment`; nothing else reaches the minimum.

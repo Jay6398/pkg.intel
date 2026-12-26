@@ -12,11 +12,11 @@ def passed(outcomes):
 
 
 GOOD = [outcome("ordinary", ["good"]), outcome("comparison", ["good"], left_out=["named"]),
-        outcome("no_match", [])]
+        outcome("no_match", []), outcome("npm", ["npm:good"])]
 
 
 def test_everything_passes():
-    assert all(passed(GOOD).values()) and len(passed(GOOD)) == 5
+    assert all(passed(GOOD).values()) and len(passed(GOOD)) == 6
 
 
 def test_expected_must_be_in_the_first_five():
@@ -50,3 +50,24 @@ def test_runs_the_queries_and_prints(engine, capsys):
     printed = capsys.readouterr().out
     assert code == 1  # there are no comparison or no-match queries to pass
     assert "good 1.00" in printed and "SC-001: PASS" in printed
+
+
+def test_expected_answers_may_name_an_ecosystem():
+    assert check_search.matches("npm:good", ["npm:good"]) and check_search.matches("npm:good", ["good"])
+    assert not check_search.matches("pypi:good", ["npm:good"])
+
+
+def test_the_npm_group_is_judged_on_its_own():
+    wrong = [outcome("npm", ["pypi:good"], expected=["npm:good"])]
+    assert passed(GOOD[:3] + wrong)["npm"] is False
+    shown = outcome("npm", ["npm:good", "pypi:named"], expected=["npm:good"], left_out=["named"])
+    assert passed(GOOD + [shown])["SC-002"] is False
+
+
+def test_each_query_uses_its_ecosystem(engine):
+    store_package(engine, "good", (1, 0))
+    store_package(engine, "good", (1, 0), ecosystem="npm")
+    item = {"query": "colour", "group": "ordinary", "expected": ["good"], "left_out": [],
+            "ecosystem": "npm"}
+    found = check_search.run_query(engine, FakeModel({"colour": (1, 0)}), item)
+    assert found["names"] == ["npm:good"] and found["ecosystem"] == "npm"
