@@ -11,6 +11,7 @@
   --risk-low-text: #3DFFB0;  --risk-med-text: #FFC53D;  --risk-high-text: #FF4D6D;
   --pypi-text: #B49BFF;  --pypi-tint: #8B5CF6;
   --hero-start: #C6FF3D;  --hero-end: #8B5CF6;
+  --bar-end: #FF8A3D;  /* the far end of a heavy score bar */
   --blob-a: rgba(139,92,246,.45);  --blob-b: rgba(198,255,61,.18);
 }
 
@@ -24,6 +25,7 @@
   --risk-low-text: #0B6E47;  --risk-med-text: #8A5F00;  --risk-high-text: #C4213A;
   --pypi-text: #5530E0;  --pypi-tint: #6C47FF;
   --hero-start: #6C47FF;  --hero-end: #B8431A;
+  --bar-end: #E5762A;
   --blob-a: rgba(139,92,246,.30);  --blob-b: rgba(255,138,91,.22);
 }
 
@@ -161,7 +163,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .card:hover { border-color: var(--primary); transform: translateY(-2px); }
 .card .body { min-width: 0; overflow-wrap: anywhere; }
-.card .name { font-size: 22px; font-weight: 700; margin-right: 10px; }
+.card a.name {
+  font-size: 22px; font-weight: 700; margin-right: 10px; color: var(--text); text-decoration: none;
+}
+.card a.name:hover { text-decoration: underline; color: var(--text); }
 .card .summary { margin: 6px 0; color: var(--text-muted); font-size: 15px; }
 .card .facts { color: var(--text-soft); font: 12px "JetBrains Mono", monospace; }
 .tag { padding: 2px 8px; border-radius: 6px; font: 11px "JetBrains Mono", monospace; }

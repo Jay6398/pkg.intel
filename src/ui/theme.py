@@ -6,7 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
-STYLES = Path(__file__).with_name("styles.css")
+STYLES = Path(__file__).with_name("styles.css")  # the colour variables and the search view
+PACKAGE_STYLES = Path(__file__).with_name("package.css")
 LOGOS = Path(__file__).parents[2] / "assets" / "brand" / "svg"
 THEMES = ("dark", "light")
 ONE_YEAR = 60 * 60 * 24 * 365  # seconds
@@ -37,7 +38,8 @@ def apply_theme():
     """Load the styles and save the choice. Returns the logo file that suits the theme."""
     theme = current()
     # st.html puts the styles on the page itself, not in a separate frame.
-    st.html(f"<style>{STYLES.read_text(encoding='utf-8')}</style>")
+    css = "".join(path.read_text(encoding="utf-8") for path in (STYLES, PACKAGE_STYLES))
+    st.html(f"<style>{css}</style>")
     with st.container(key="setup"):  # takes no room on the page
         # styles.css switches to the light colours when it sees data-theme="light".
         st.html(f'<span data-theme="{theme}" hidden></span>')

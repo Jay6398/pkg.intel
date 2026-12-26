@@ -7,6 +7,7 @@ from datetime import date
 from html import escape
 
 from src.risk.parts import DAYS_PER_MONTH  # so cards and risk reasons agree
+from src.ui import links
 
 SHORT_LABELS = {"low": "LOW", "medium": "MED", "high": "HIGH"}
 TAGS = {"pypi": "PyPI", "npm": "npm"}
@@ -25,6 +26,10 @@ def header(logo, updated):
     picture = b64encode(logo.read_bytes()).decode()
     return (f'<div class="top"><img src="data:image/svg+xml;base64,{picture}" alt="pkg.intel">'
             f'<span class="synced{"" if updated else " unknown"}">{synced_text(updated)}</span></div>')
+
+
+def back_button(address):
+    return f'<a class="back" href="{escape(address)}">← Back to results</a>'
 
 
 def hero():
@@ -91,7 +96,7 @@ def reasons_list(reasons):
     return f"<details><summary>Why this score</summary><ul>{''.join(lines)}</ul></details>"
 
 
-def card(result, today):
+def card(result, today, query="", chip=None):
     ecosystem = result["ecosystem"]
     facts = " · ".join([
         size_text(result["size_mb"]),
@@ -99,9 +104,10 @@ def card(result, today):
         age_text(result["last_release"], today),
     ])
     scored = result["risk_score"] is not None
+    address = links.package_link(ecosystem, result["name"], query, chip)
     return (
         f'<div class="card">{risk_ring(result["risk_score"], result["risk_label"])}'
-        f'<div class="body"><span class="name">{escape(result["name"])}</span>'
+        f'<div class="body"><a class="name" href="{escape(address)}">{escape(result["name"])}</a>'
         f'<span class="tag tag-{escape(ecosystem)}">{escape(TAGS.get(ecosystem, ecosystem))}</span>'
         f'<div class="summary">{escape(result["summary"] or "No summary")}</div>'
         f'<div class="facts">{escape(facts)}</div>'
@@ -109,5 +115,6 @@ def card(result, today):
     )
 
 
-def card_grid(results, today):
-    return f'<div class="cards">{"".join(card(result, today) for result in results)}</div>'
+def card_grid(results, today, query="", chip=None):
+    cards = "".join(card(result, today, query, chip) for result in results)
+    return f'<div class="cards">{cards}</div>'

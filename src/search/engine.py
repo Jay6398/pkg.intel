@@ -135,3 +135,11 @@ def search(engine, model, query, limit, minimum=None, ecosystem=None):
     ignored = (asked, ecosystem) if ecosystem and asked and asked != ecosystem else None
     message = build_message(left_out, parsed.unknown, bool(results), ignored)
     return SearchAnswer(results, left_out, parsed.unknown, message)
+
+
+def similar(engine, ecosystem, name, embedding, count):
+    """The closest other packages of the same ecosystem, from the stored embedding. No model needed."""
+    if embedding is None:
+        return []
+    found = closest(engine, embedding, count, ecosystem, exclude=[(ecosystem, name)])
+    return good_enough(found, config.MIN_CLOSENESS)

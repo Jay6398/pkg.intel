@@ -529,6 +529,11 @@ required peer dependencies.
 
 **Search page (decided 2026-12-26).** The Streamlit page in `src/ui/` reads only through the API. `/search` results carry the last release date, and `GET /status` gives the date the data was last updated: the older of the latest package load and the latest risk check, counting partial runs but not failed ones. The theme is saved in a cookie, and the query and ecosystem are kept in the page address.
 
+**Package page (decided 2026-12-26).** `GET /packages/{ecosystem}/{name}` gives one package's facts, maintainers,
+open vulnerabilities (only when the latest version was checked) and the 3 closest packages above the search
+cut-off. `/blast-radius` also returns its links. The page is chosen by `?package=` in the address, and the name is
+checked before it is used. The graph draws at most 40 packages and lists them all.
+
 ---
 
 ## 12. Ingestion and scheduling
@@ -744,6 +749,21 @@ All 735 stored packages (200 loaded, 535 stubs) answered both without an error, 
 - Checked in headless Edge only. Not yet tried in other browsers or with a screen reader.
 - **Weak comparisons show on the page:** "a lightweight alternative to pandas" returns `tzdata` and `jinja2`. This
   is the comparison miss recorded under search results.
+
+### Package page results (run 2026-12-26)
+
+| Criterion | Target | Measured |
+|---|---|---|
+| Package facts answered within 2 seconds | 95% | Pass, 95th percentile 0.061 s, slowest 0.091 s |
+| Every stored package opens | all | Pass, 735 of 735 through all three API addresses |
+| Values match the database | 5 per ecosystem | Pass, 10 of 10 |
+| Text contrast in both themes | 4.5:1 | Pass, lowest measured 5.16:1 |
+| Usable at 360px wide | no sideways scrolling | Pass |
+
+- All 607 tests pass.
+- Checked in headless Edge only. Not tried in other browsers or with a screen reader.
+- **Shallow graphs:** `request` pulls in 46 packages, but only its 20 direct ones are stored as links, 19 of them
+  name-only. The page says how many are not loaded.
 
 ---
 

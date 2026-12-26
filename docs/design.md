@@ -77,9 +77,9 @@ The arc percent and colour come from the score. Use the thresholds above.
 
 **Install box (package page).** Mono text with a lime `$` prompt and a lime "Copy" button.
 
-**Dependency graph.** Dark radial background. The main package is a glowing lime circle. Optional dependencies: violet outline, dashed lines. Dependents: green outline, solid lines.
+**Dependency graph.** (As built, 2026-12-26: drawn with HTML links and turned boxes, because Streamlit removes SVG; one direction at a time, in columns; no dashed optional lines, as optional dependencies are not stored. Similar-package cards show LOW, MED or HIGH under the score.) Dark radial background. The main package is a glowing lime circle. Optional dependencies: violet outline, dashed lines. Dependents: green outline, solid lines.
 
-**Score breakdown bars.** 8px tall pills. Good signals are green, the maintainers signal uses an amber to orange gradient.
+**Score breakdown bars.** 8px tall pills. A part adding half or more of its points, and any open vulnerability, uses an amber to orange gradient; the rest are green.
 
 ## 5. Motion
 

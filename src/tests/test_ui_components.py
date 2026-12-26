@@ -88,3 +88,8 @@ def test_header_date():
     html = components.header(logo, "2026-12-06")
     assert "synced 6 Dec 2026" in html and "data:image/svg+xml;base64," in html
     assert "last update unknown" in components.header(logo, None)
+
+
+def test_a_card_name_opens_its_page_and_keeps_the_search():
+    card = components.card(result(), TODAY, "http client", "pypi")
+    assert 'href="?package=pypi%2Fhttpx&amp;q=http+client&amp;ecosystem=pypi"' in card

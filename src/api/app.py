@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from src import common, config
 from src.db import session, status_store
+from src.details import service as details_service
 from src.graph import service as graph_service
 from src.search import engine as search_engine
 from src.search import model as search_model
@@ -78,6 +79,14 @@ def add_graph_endpoints(app):
         return graph_service.blast_radius(request.app.state.engine, ecosystem, name)
 
 
+def add_package_endpoint(app):
+    @app.get("/packages/{ecosystem}/{name:path}")
+    def package(request: Request, ecosystem: str, name: str):
+        if ecosystem not in config.ECOSYSTEMS:
+            return error_answer(422, ECOSYSTEM_RULE)
+        return details_service.package_details(request.app.state.engine, ecosystem, name)
+
+
 def create_app(engine=None, model_loader=search_model.load_model):
     """Tests pass in their own database and model."""
 
@@ -113,6 +122,7 @@ def create_app(engine=None, model_loader=search_model.load_model):
         return {"data_updated": data_updated(request.app.state.engine)}
 
     add_graph_endpoints(app)
+    add_package_endpoint(app)
     return app
 
 

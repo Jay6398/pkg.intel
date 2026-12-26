@@ -51,3 +51,9 @@ def test_unstored_name(engine):
     packages, _ = graph_store.read_graph(engine, "pypi")
     with pytest.raises(service.NotTracked):
         service.find(packages, "pypi", "nothing")
+
+
+def test_blast_radius_links(engine):
+    store_links(engine, {"app": ["lib"], "lib": ["core"], "other": ["else"]})
+    answer = service.blast_radius(engine, "pypi", "core")
+    assert answer["links"] == [{"from": "app", "to": "lib"}, {"from": "lib", "to": "core"}]
