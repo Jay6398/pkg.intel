@@ -12,11 +12,6 @@ from src.fetchers import http, pypi
 PACKAGE_PROBLEMS = (http.FetchError, KeyError, TypeError, ValueError, DataError, IntegrityError)
 
 
-def problem(text, next_step):
-    print(f"Problem: {text}\nNext step: {next_step}")
-    return 1
-
-
 def read_list(path, limit):
     """The first `limit` PyPI names in the list file (the default if no limit)."""
     with path.open(encoding="utf-8", newline="") as file:
@@ -79,17 +74,17 @@ def run(engine, names, fetch=pypi.fetch_package):
         print(f"----\nLoaded: {tally['loaded']}   Failed: {tally['failed']}   "
               f"Stubs in database: {store.count_stubs(engine)}")
     except KeyboardInterrupt:
-        return problem(
+        return common.problem(
             f"the load was stopped after {tally['loaded']} package(s).",
             "Run the same command again to finish.",
         )
     except OperationalError as error:
-        return problem(
+        return common.problem(
             common.describe_database_error(engine, error),
             "Start it (specs/002-data-foundation/quickstart.md step 2), then try again.",
         )
     except ProgrammingError as error:
-        return problem(
+        return common.problem(
             common.describe_database_error(engine, error),
             "Create the tables with `python -m src.jobs.setup_database`.",
         )
@@ -101,19 +96,19 @@ def main(arguments=None):
     parser.add_argument("--limit", type=int, help="how many to load from the top of the list")
     limit = parser.parse_args(arguments).limit
     if limit is not None and limit < 1:
-        return problem("the limit must be at least 1.", "Use for example --limit 10.")
+        return common.problem("the limit must be at least 1.", "Use for example --limit 10.")
     common.setup()
     try:
         names = read_list(config.LIST_PATH, limit)
     except (FileNotFoundError, KeyError):
-        return problem(
+        return common.problem(
             "the package list is missing or unreadable.",
             "Create it with `python -m src.jobs.build_package_list`.",
         )
     try:
         engine = session.make_engine()
     except session.DatabaseSettingError as error:
-        return problem(str(error), "Copy the line from .env.example and fill it in.")
+        return common.problem(str(error), "Copy the line from .env.example and fill it in.")
     return run(engine, names)
 
 

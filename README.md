@@ -2,7 +2,7 @@
 
 Search PyPI and npm packages in plain English. See size, dependencies, a risk score, a dependency graph, and lighter or safer alternatives.
 
-> Status: in development. The database and the PyPI loader work. Search, risk scores and screens are not built yet.
+> Status: in development. The database, the PyPI loader and the search endpoint work. Risk scores and screens are not built yet.
 
 ## What it does
 - Semantic search: type "a lightweight alternative to pandas" and get ranked packages.
@@ -54,14 +54,30 @@ python -m src.jobs.ingest              # the top 100
 
 The names come from `data/packages.csv`. To rebuild that list, run `python -m src.jobs.build_package_list`. Running a load again updates packages without creating duplicates.
 
+## Search
+
+```powershell
+python -m src.jobs.prepare_search      # makes new and changed packages searchable
+python -m uvicorn src.api.app:app      # starts the API on this computer
+```
+
+Then open http://127.0.0.1:8000/docs to try queries, or call `http://127.0.0.1:8000/search?q=HTTP+client+library`.
+The first preparation downloads the search model once. After loading more packages, run `prepare_search` again.
+
+To judge search quality against the queries in `data/test_queries.json`:
+
+```powershell
+python -m src.jobs.check_search
+```
+
 ## Test
 
 ```powershell
 python -m pytest src
 ```
 
-## Run the app (not built yet)
-The API and the screens come in later features.
+## Screens (not built yet)
+The screens come in a later feature.
 
 ## Scheduled jobs (not built yet)
 GitHub Actions runs the weekly ingest, daily vulnerability refresh, monthly package-list rebuild, and the biweekly cleanup. See `.github/workflows/`.

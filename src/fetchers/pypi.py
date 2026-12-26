@@ -2,7 +2,7 @@
 import io
 import re
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from packaging.requirements import InvalidRequirement, Requirement
@@ -34,6 +34,14 @@ class PackageData:
     is_deprecated: bool
     warnings: list
     size_unchanged: bool = False  # kept from the last run, not measured again
+    keywords: list = field(default_factory=list)  # a new, empty list for each package
+
+
+def read_keywords(text):
+    """PyPI gives keywords as one string, split by commas or else by spaces."""
+    text = text or ""
+    words = text.split(",") if "," in text else text.split()
+    return [word.strip() for word in words if word.strip()]
 
 
 def read_dependencies(lines, has_wheel):
@@ -128,4 +136,5 @@ def fetch_package(name, stats, known=None):
         is_deprecated=is_deprecated(info, read_project_status(name, stats)),
         warnings=[] if size is not None else ["size not measured"],
         size_unchanged=unchanged,
+        keywords=read_keywords(info.get("keywords")),
     )

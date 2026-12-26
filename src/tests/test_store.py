@@ -92,3 +92,10 @@ def test_stored_release(engine):
     store.save_package(engine, package("a", dependencies={"stub": None}))
     assert store.stored_release(engine, "a") == ("1.0", 1.5)
     assert store.stored_release(engine, "stub") is None
+
+
+def test_keywords_are_saved_and_replaced(engine):
+    store.save_package(engine, package(keywords=["terminal", "colour"]))
+    assert find(engine, "rich").keywords == ["terminal", "colour"]
+    store.save_package(engine, package(keywords=[]))
+    assert find(engine, "rich").keywords == []

@@ -19,6 +19,12 @@ def setup():
     truststore.inject_into_ssl()
 
 
+def problem(text, next_step):
+    """Print what went wrong and what to do. Returns the exit code."""
+    print(f"Problem: {text}\nNext step: {next_step}")
+    return 1
+
+
 def hide_passwords(text):
     """Remove database addresses and passwords from an error message."""
     text = re.sub(r"[\w+]+://\S*@\S*", "<database address>", text)

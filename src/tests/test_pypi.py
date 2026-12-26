@@ -84,3 +84,13 @@ def test_size_is_measured_only_when_needed(monkeypatch, known, measured, size):
     data = pypi.fetch_package("click", http.new_stats(), known)
     assert data.size_mb == size and data.size_unchanged is not measured
     assert any(url.endswith(".whl") for url, _ in calls) is measured
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("http, client ,web", ["http", "client", "web"]),
+    ("data analysis", ["data", "analysis"]),
+    ("", []),
+    (None, []),
+])
+def test_keywords(text, expected):
+    assert pypi.read_keywords(text) == expected

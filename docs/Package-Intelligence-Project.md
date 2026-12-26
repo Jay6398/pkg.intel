@@ -195,7 +195,9 @@ erDiagram
         string name "unique with ecosystem"
         string latest_version
         string summary
+        string_array keywords
         vector embedding "384 dimensions"
+        string embedded_from "model and text the embedding was made from"
         float size_mb
         int direct_dependency_count
         int dependents_count
@@ -293,6 +295,7 @@ erDiagram
 - A vulnerability is unique per package and OSV ID, not per OSV ID alone, because one advisory can affect several packages (decided in the data foundation feature).
 - An owning organisation is stored as a maintainer with `is_organisation = true`, next to any people, so a team is not counted as one person.
 - A stub has no `source` until it is loaded in full.
+- `embedded_from` lets preparation redo only new or changed packages, or all of them after a model change (decided in the search feature).
 - `INGEST_RUN` and `CLEANUP_RUN` are logs. The UI reads `INGEST_RUN` to show "data last updated".
 
 ---
@@ -634,6 +637,22 @@ No decision in section 16 changed.
 The first 100 packages of the ranked list are loaded from PyPI: all 100 succeeded and every size was measured, with 113 dependency links and 2 stubs. The load took 3 minutes 26 seconds (10 of the packages were already stored). A second run took 2 minutes 32 seconds and left every count unchanged.
 
 **Postponed (decided 2026-12-25):** testing a hosted database (Supabase or Neon), and connecting to it from GitHub Actions, is not part of the spike. Development uses local Postgres, so nothing before the scheduled jobs needs it. It must be tested, and the result recorded here, before M7 starts.
+
+### Search results (run 2026-12-26)
+
+100 packages prepared in 37 seconds; a second run prepared none. Only 32 of the 100 publish keywords. The test queries are in `data/test_queries.json`, written before the first search. The minimum closeness was then set to **0.37** from their scores, so the no-match figure is somewhat optimistic.
+
+| Criterion | Target | Measured |
+|---|---|---|
+| Ordinary queries with an expected package in the top 5 | 8 of 10 | Pass, 10 of 12 |
+| Comparisons that leave the named package out | all | Pass, 12 of 12 |
+| Comparisons with an expected alternative in the top 5 | 8 of 10 | **Fail, 8 of 12** |
+| No-match queries that say so | 4 of 5 | Pass, 6 of 6 |
+| Queries answered in under 1 second | 95% | Pass, 30 of 30 |
+
+- **Comparisons:** the misses are attrs (pydantic), starlette (fastapi), pandas (numpy, pyarrow) and pyyaml (tomlkit). No cut-off changes this. Short summaries and few real alternatives among 100 packages are the likely causes.
+- **Accepted for now (decided 2026-12-26):** the failed comparison target does not block this feature. Run `check_search` again when more packages are loaded, then decide whether to embed more text or try another model.
+- **Cut-off cost:** "encrypt and decrypt data" and "open and resize images" return nothing, although `cryptography` and `pillow` are stored.
 
 **Open question for the data foundation feature:** size without dependencies can mislead. `polars` measures 4.7 MB because its main code is in a separate dependency, while `pandas` measures 41.5 MB. Decide how "lighter" (section 16) handles this.
 
