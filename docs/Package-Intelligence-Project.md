@@ -219,6 +219,11 @@ erDiagram
         bool is_pinned "never evict"
         datetime added_at
         float risk_score "0 to 100"
+        json risk_reasons "points and a reason for each part"
+        string vulns_version "version last checked for vulnerabilities"
+        string tree_version "version whose dependency tree is stored"
+        int tree_package_count "everything it pulls in"
+        int tree_depth "levels"
         datetime updated_at
     }
 
@@ -503,6 +508,18 @@ def risk_score(vuln, maintainers, staleness, depth, deprecated):
     return round(score * 100)
 ```
 
+**How each part is measured (decided 2026-12-26).** All numbers are in `src/risk/config.py`.
+
+- Vulnerabilities: points per open one (critical 35, high 25, medium or unknown 15, low 5), capped at 35.
+- Maintainers: one is all 20 points, two is half, three or more or an organisation is none.
+- Staleness: none up to 1 year since the last release, rising to all at 3 years.
+- Depth: packages in the tree (up to 50) and levels (up to 5), averaged. From deps.dev, using an earlier
+  version if it has not read the current one yet.
+- Deprecation: all or nothing.
+- A part that cannot be measured is left out and the others are scaled up; the reason says so.
+- An open critical vulnerability makes the score at least 67 (high), a high one at least 34 (medium).
+- The score is a whole number. Labels: low 0 to 33, medium 34 to 66, high 67 to 100.
+
 **Blast radius** is shown separately, not mixed into the score. It measures impact (how many packages depend on this one), whereas the score measures likelihood of trouble.
 
 ---
@@ -683,6 +700,17 @@ ecosystems load in about 6 minutes. 4 npm packages publish no size.
 - **Before loading 1,500 per ecosystem (M7):** npm registry documents can be large (`next` is 32 MB), and weekly
   downloads are fetched one package at a time.
 - **Stubs:** 100 npm packages created 533 stubs.
+
+### Risk score results (run 2026-12-26)
+
+200 packages checked and scored in 4 minutes 5 seconds from scratch; a repeat check takes about 2 minutes and
+rescoring 1.3 seconds. 3 packages have an open vulnerability (`request`, `vue-template-compiler`, `pillow`), and 10 packages
+compared with OSV's single-package lookup all matched. Scores: none high, 22 medium, 178 low.
+
+- **New releases:** deps.dev had no tree for 54 of 200 (releases from about the last two weeks). Decided: use
+  the newest earlier version it knows and name it in the reason. Depth is now known for all 200.
+- **Before loading 1,500 per ecosystem (M7):** at this rate a first run would take about an hour.
+- **Weights:** still to be reviewed (`specs/005-risk-score/review.md`).
 
 ---
 

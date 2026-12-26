@@ -124,3 +124,11 @@ def test_missing_weekly_downloads_keep_the_stored_value(engine):
     store.save_package(engine, package("a", ecosystem="npm", weekly_downloads=50))
     store.save_package(engine, package("a", ecosystem="npm"))
     assert find(engine, "a").weekly_downloads == 50
+
+
+def test_a_run_records_its_job_and_new_vulnerabilities(engine):
+    run_id = store.start_run(engine, "refresh_risk")
+    store.finish_run(engine, run_id, 3, "success", new_vulnerabilities=2)
+    with Session(engine) as session:
+        run = session.get(models.IngestRun, run_id)
+        assert (run.job_name, run.new_vulnerabilities) == ("refresh_risk", 2)

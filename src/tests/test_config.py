@@ -18,3 +18,8 @@ def test_ecosystems_and_fixed_npm_addresses():
     assert config.ECOSYSTEMS == ("pypi", "npm")
     for url in (config.NPM_URL, config.NPM_DOWNLOADS_URL, config.NPM_RANKING_URL):
         assert url.startswith("https://")
+
+
+def test_fixed_risk_data_addresses():
+    assert config.OSV_URL == "https://api.osv.dev/v1"
+    assert config.DEPSDEV_URL == "https://api.deps.dev/v3"

@@ -41,9 +41,11 @@ def serve(monkeypatch, answers):
             raise answer
         return answer
 
-    monkeypatch.setattr(
-        http.requests.Session, "get", lambda self, url, **options: fake_get(url, **options)
-    )
+    for method in ("GET", "POST"):
+        monkeypatch.setattr(
+            http.requests.Session, method.lower(),
+            lambda self, url, method=method, **options: fake_get(url, method=method, **options)
+        )
     monkeypatch.setattr(http.time, "sleep", waits.append)
     return calls, waits
 
