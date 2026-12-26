@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 
 from src.db import models
 
-ECOSYSTEM = "pypi"
 JOB_NAME = "ingest"
 
 
@@ -23,30 +22,32 @@ def upsert_package(session, data):
         "source": "curated",
         "updated_at": func.now(),
     }
-    statement = insert(models.Package).values(ecosystem=ECOSYSTEM, name=data.name, **values)
+    if data.weekly_downloads is not None:  # else the stored number stays
+        values["weekly_downloads"] = data.weekly_downloads
+    statement = insert(models.Package).values(ecosystem=data.ecosystem, name=data.name, **values)
     statement = statement.on_conflict_do_update(
         index_elements=["ecosystem", "name"], set_=values
     )
     return session.scalar(statement.returning(models.Package.id))
 
 
-def stub_ids(session, names):
+def stub_ids(session, ecosystem, names):
     """Ids of the named packages, first adding a stub for any that are not stored."""
     if not names:
         return {}
-    rows = [{"ecosystem": ECOSYSTEM, "name": name} for name in names]
+    rows = [{"ecosystem": ecosystem, "name": name} for name in names]
     session.execute(insert(models.Package).values(rows).on_conflict_do_nothing())
     query = select(models.Package.name, models.Package.id).where(
-        models.Package.ecosystem == ECOSYSTEM, models.Package.name.in_(names)
+        models.Package.ecosystem == ecosystem, models.Package.name.in_(names)
     )
     return dict(session.execute(query).all())
 
 
-def replace_dependencies(session, package_id, dependencies):
+def replace_dependencies(session, package_id, ecosystem, dependencies):
     session.execute(delete(models.PackageDependency).where(
         models.PackageDependency.package_id == package_id
     ))
-    ids = stub_ids(session, sorted(dependencies))
+    ids = stub_ids(session, ecosystem, sorted(dependencies))
     session.add_all(
         models.PackageDependency(
             package_id=package_id, depends_on_id=ids[name], version_range=version_range
@@ -55,13 +56,13 @@ def replace_dependencies(session, package_id, dependencies):
     )
 
 
-def maintainer_id(session, username, is_organisation):
-    values = {"username": username, "source": ECOSYSTEM, "is_organisation": is_organisation}
+def maintainer_id(session, ecosystem, username, is_organisation):
+    values = {"username": username, "source": ecosystem, "is_organisation": is_organisation}
     session.execute(insert(models.Maintainer).values(**values).on_conflict_do_nothing())
     return session.scalar(select(models.Maintainer.id).filter_by(**values))
 
 
-def replace_maintainers(session, package_id, people, organisation):
+def replace_maintainers(session, package_id, ecosystem, people, organisation):
     session.execute(delete(models.PackageMaintainer).where(
         models.PackageMaintainer.package_id == package_id
     ))
@@ -70,7 +71,8 @@ def replace_maintainers(session, package_id, people, organisation):
         owners.append((organisation, True))
     session.add_all(
         models.PackageMaintainer(
-            package_id=package_id, maintainer_id=maintainer_id(session, name, is_organisation)
+            package_id=package_id,
+            maintainer_id=maintainer_id(session, ecosystem, name, is_organisation),
         )
         for name, is_organisation in owners
     )
@@ -80,17 +82,18 @@ def save_package(engine, data):
     """Save one package with its links, completely or not at all."""
     with Session(engine) as session, session.begin():  # commits at the end, else undoes
         package_id = upsert_package(session, data)
-        replace_dependencies(session, package_id, data.dependencies or {})
-        replace_maintainers(session, package_id, data.maintainers, data.organisation)
+        replace_dependencies(session, package_id, data.ecosystem, data.dependencies or {})
+        replace_maintainers(session, package_id, data.ecosystem, data.maintainers,
+                            data.organisation)
         session.execute(
             insert(models.PackageUsage).values(package_id=package_id).on_conflict_do_nothing()
         )
 
 
-def stored_release(engine, name):
+def stored_release(engine, ecosystem, name):
     """(version, size) of a fully loaded package, or None."""
     query = select(models.Package.latest_version, models.Package.size_mb).where(
-        models.Package.ecosystem == ECOSYSTEM,
+        models.Package.ecosystem == ecosystem,
         models.Package.name == name,
         models.Package.is_stub.is_(False),
     )

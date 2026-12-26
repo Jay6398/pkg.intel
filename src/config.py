@@ -6,6 +6,11 @@ LIST_PATH = ROOT_DIR / "data" / "packages.csv"
 
 # Where the data comes from. Fixed hosts: nothing a user types can change them.
 PYPI_URL = "https://pypi.org"
+NPM_URL = "https://registry.npmjs.org"
+NPM_DOWNLOADS_URL = "https://api.npmjs.org/downloads/point/last-week"
+# npm package names ordered by how many packages depend on them. Read as text, never run.
+NPM_RANKING_URL = "https://unpkg.com/npm-high-impact/lib/top-dependent.js"
+ECOSYSTEMS = ("pypi", "npm")
 TOP_PACKAGES_URL = "https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json"
 
 # Being polite to the sources.

@@ -59,7 +59,7 @@ def make_wheel(*sizes):
 
 def package(name="rich", **changes):
     values = {
-        "name": name, "version": "1.0", "summary": "s", "size_mb": 1.5, "dependencies": {},
+        "ecosystem": "pypi", "name": name, "version": "1.0", "summary": "s", "size_mb": 1.5, "dependencies": {},
         "maintainers": ["ann"], "organisation": None, "last_release": date(2026, 1, 1),
         "is_deprecated": False, "warnings": [],
     }

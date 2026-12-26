@@ -3,9 +3,9 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from src.db import models
-from src.db.store import ECOSYSTEM
 
 Package = models.Package
+ECOSYSTEM = "pypi"  # search covers PyPI only so far
 # A full package is one that has been fetched, not just named by a dependency.
 FULL = (Package.ecosystem == ECOSYSTEM, Package.is_stub.is_(False))
 

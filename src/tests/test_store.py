@@ -88,10 +88,10 @@ def test_reloading_replaces_changed_links_without_duplicates(engine):
 
 
 def test_stored_release(engine):
-    assert store.stored_release(engine, "a") is None
+    assert store.stored_release(engine, "pypi", "a") is None
     store.save_package(engine, package("a", dependencies={"stub": None}))
-    assert store.stored_release(engine, "a") == ("1.0", 1.5)
-    assert store.stored_release(engine, "stub") is None
+    assert store.stored_release(engine, "pypi", "a") == ("1.0", 1.5)
+    assert store.stored_release(engine, "pypi", "stub") is None
 
 
 def test_keywords_are_saved_and_replaced(engine):
@@ -99,3 +99,28 @@ def test_keywords_are_saved_and_replaced(engine):
     assert find(engine, "rich").keywords == ["terminal", "colour"]
     store.save_package(engine, package(keywords=[]))
     assert find(engine, "rich").keywords == []
+
+
+def test_the_same_name_in_two_ecosystems_is_two_packages(engine):
+    store.save_package(engine, package("a", dependencies={"b": None}))
+    store.save_package(engine, package("a", ecosystem="npm", dependencies={"b": None},
+                                       version="9.0"))
+    stored = rows(engine, select(models.Package.ecosystem, models.Package.name)
+                  .order_by(models.Package.ecosystem, models.Package.name))
+    assert [tuple(r) for r in stored] == [("npm", "a"), ("npm", "b"), ("pypi", "a"), ("pypi", "b")]
+    link = models.PackageDependency
+    owner, needed = models.Package.__table__.alias("o"), models.Package.__table__.alias("n")
+    pairs = rows(engine, select(owner.c.ecosystem, needed.c.ecosystem)
+                 .select_from(link)
+                 .join(owner, owner.c.id == link.package_id)
+                 .join(needed, needed.c.id == link.depends_on_id))
+    assert sorted(tuple(p) for p in pairs) == [("npm", "npm"), ("pypi", "pypi")]
+    people = rows(engine, select(models.Maintainer.source).order_by(models.Maintainer.source))
+    assert [r.source for r in people] == ["npm", "pypi"]
+    assert store.stored_release(engine, "npm", "a") == ("9.0", 1.5)
+
+
+def test_missing_weekly_downloads_keep_the_stored_value(engine):
+    store.save_package(engine, package("a", ecosystem="npm", weekly_downloads=50))
+    store.save_package(engine, package("a", ecosystem="npm"))
+    assert find(engine, "a").weekly_downloads == 50

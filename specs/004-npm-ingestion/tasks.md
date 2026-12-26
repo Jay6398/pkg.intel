@@ -9,15 +9,15 @@ them fail. No test loads the real model or uses the internet.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the npm addresses (registry, downloads, ranking file) and `ECOSYSTEMS = ("pypi", "npm")` to `src/config.py`, with a case in `src/tests/test_config.py`
-- [ ] T002 [P] Save small samples `npm_package.json`, `npm_scoped.json`, `npm_downloads.json` and `npm_top.js` in `src/tests/samples/`, shaped like the live answers, with made-up maintainer names
+- [X] T001 Add the npm addresses (registry, downloads, ranking file) and `ECOSYSTEMS = ("pypi", "npm")` to `src/config.py`, with a case in `src/tests/test_config.py`
+- [X] T002 [P] Save small samples `npm_package.json`, `npm_scoped.json`, `npm_downloads.json` and `npm_top.js` in `src/tests/samples/`, shaped like the live answers, with made-up maintainer names
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T003 Move `PackageData` to `src/fetchers/package.py`, adding `ecosystem` and `weekly_downloads` (data-model.md `package.ecosystem`, `package.weekly_downloads`, "PackageData"); update `src/fetchers/pypi.py`, `src/tests/fakes.py` and `src/tests/test_pypi.py`
-- [ ] T004 Add tests in `src/tests/test_store.py`: the same name in both ecosystems gives two packages; stubs and maintainers (data-model.md `maintainer.source`) stay in their ecosystem; an empty `weekly_downloads` keeps the stored value
-- [ ] T005 In `src/db/store.py`, take the ecosystem from `PackageData` instead of the constant, pass it to `stored_release`, and save `weekly_downloads` when present (FR-009, data-model.md `maintainer.source`); update the `stored_release` call in `src/jobs/ingest.py` and its test in `src/tests/test_store.py` to match
-- [ ] T006 Keep search and preparation working after T005: move the `ECOSYSTEM` filter used by `src/db/search_store.py` into that file, then run `python -m pytest src`
+- [X] T003 Move `PackageData` to `src/fetchers/package.py`, adding `ecosystem` and `weekly_downloads` (data-model.md `package.ecosystem`, `package.weekly_downloads`, "PackageData"); update `src/fetchers/pypi.py`, `src/tests/fakes.py` and `src/tests/test_pypi.py`
+- [X] T004 Add tests in `src/tests/test_store.py`: the same name in both ecosystems gives two packages; stubs and maintainers (data-model.md `maintainer.source`) stay in their ecosystem; an empty `weekly_downloads` keeps the stored value
+- [X] T005 In `src/db/store.py`, take the ecosystem from `PackageData` instead of the constant, pass it to `stored_release`, and save `weekly_downloads` when present (FR-009, data-model.md `maintainer.source`); update the `stored_release` call in `src/jobs/ingest.py` and its test in `src/tests/test_store.py` to match
+- [X] T006 Keep search and preparation working after T005: move the `ECOSYSTEM` filter used by `src/db/search_store.py` into that file, then run `python -m pytest src`
 
 **Checkpoint**: Both ecosystems can be saved. All existing tests pass.
 
@@ -27,13 +27,13 @@ them fail. No test loads the real model or uses the internet.
 
 **Independent test**: `python -m src.jobs.ingest --ecosystem npm --limit 10` stores 10 packages.
 
-- [ ] T007 [P] [US1] Write `src/tests/test_npm.py`: every stored field (data-model.md `package.latest_version`, `package.summary`, `package.keywords`, `package.size_mb`, `package.last_release`, `package.is_deprecated`); the dependency rules of research.md section 4 including alias, git and file entries; keywords as text or list; missing summary, size and maintainers; a failed download count; a scoped name; a document with no latest version
-- [ ] T008 [P] [US1] Add tests in `src/tests/test_top_packages.py` and `src/tests/test_build_package_list.py`: the npm ranking is read in order, a name with characters npm forbids is refused, and a failed or short list for either ecosystem leaves the file unchanged, and `--ecosystem npm` keeps the PyPI rows
-- [ ] T009 [US1] Add tests in `src/tests/test_ingest.py`: `--ecosystem`, both by default with the limit per ecosystem, the right fetcher per row, one failure not stopping the rest, and PyPI data unchanged by an npm load
-- [ ] T010 [US1] Write `src/fetchers/npm.py`: `fetch_package(name, stats, known=None)` as in research.md sections 2 to 5 (data-model.md `package.name`, `package.latest_version`, `package.summary`, `package.keywords`, `package.size_mb`, `package.last_release`, `package.is_deprecated`, `package_dependency.version_range`)
-- [ ] T011 [US1] Add the npm ranking to `src/fetchers/top_packages.py`, and write both ecosystems in `src/jobs/build_package_list.py`, with an `--ecosystem` option and npm downloads left empty (FR-001, FR-002, contracts/commands.md)
-- [ ] T012 [US1] Update `src/jobs/ingest.py`: read `(ecosystem, name)` rows, add `--ecosystem`, pick the fetcher and show the ecosystem on each line, as in contracts/commands.md (FR-003, FR-004)
-- [ ] T013 [US1] Run `python -m src.jobs.build_package_list --ecosystem npm`, check that the PyPI rows of `data/packages.csv` are unchanged and npm rows are added, then load 10 npm packages
+- [X] T007 [P] [US1] Write `src/tests/test_npm.py`: every stored field (data-model.md `package.latest_version`, `package.summary`, `package.keywords`, `package.size_mb`, `package.last_release`, `package.is_deprecated`); the dependency rules of research.md section 4 including alias, git and file entries; keywords as text or list; missing summary, size and maintainers; a failed download count; a scoped name; a document with no latest version
+- [X] T008 [P] [US1] Add tests in `src/tests/test_top_packages.py` and `src/tests/test_build_package_list.py`: the npm ranking is read in order, a name with characters npm forbids is refused, and a failed or short list for either ecosystem leaves the file unchanged, and `--ecosystem npm` keeps the PyPI rows
+- [X] T009 [US1] Add tests in `src/tests/test_ingest.py`: `--ecosystem`, both by default with the limit per ecosystem, the right fetcher per row, one failure not stopping the rest, and PyPI data unchanged by an npm load
+- [X] T010 [US1] Write `src/fetchers/npm.py`: `fetch_package(name, stats, known=None)` as in research.md sections 2 to 5 (data-model.md `package.name`, `package.latest_version`, `package.summary`, `package.keywords`, `package.size_mb`, `package.last_release`, `package.is_deprecated`, `package_dependency.version_range`)
+- [X] T011 [US1] Add the npm ranking to `src/fetchers/top_packages.py`, and write both ecosystems in `src/jobs/build_package_list.py`, with an `--ecosystem` option and npm downloads left empty (FR-001, FR-002, contracts/commands.md)
+- [X] T012 [US1] Update `src/jobs/ingest.py`: read `(ecosystem, name)` rows, add `--ecosystem`, pick the fetcher and show the ecosystem on each line, as in contracts/commands.md (FR-003, FR-004)
+- [X] T013 [US1] Run `python -m src.jobs.build_package_list --ecosystem npm`, check that the PyPI rows of `data/packages.csv` are unchanged and npm rows are added, then load 10 npm packages
 
 **Checkpoint**: Ten npm packages are stored.
 
