@@ -64,6 +64,18 @@ def package(ecosystem, name):
                config.SEARCH_TIMEOUT_SECONDS, PACKAGE_UNAVAILABLE)
 
 
+def graph(ecosystem, name):
+    """What the package needs, to 3 levels."""
+    return get(f"/graph/{ecosystem}/{quote(name, safe='@/')}", None,
+               config.SEARCH_TIMEOUT_SECONDS, PACKAGE_UNAVAILABLE)
+
+
+def blast_radius(ecosystem, name):
+    """Every stored package that needs this one."""
+    return get(f"/blast-radius/{ecosystem}/{quote(name, safe='@/')}", None,
+               config.SEARCH_TIMEOUT_SECONDS, PACKAGE_UNAVAILABLE)
+
+
 def status():
     """The date the data was last updated, such as "2026-12-26", or None if not known."""
     reply = get("/status", None, config.STATUS_TIMEOUT_SECONDS)

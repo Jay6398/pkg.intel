@@ -84,11 +84,14 @@ def blast_radius(engine, ecosystem, name):
     distances = walk.dependents(graph, root.id)
     found = [{**describe(rows[one]), "distance": distance}
              for one, distance in distances.items()]
+    links = [{"from": rows[a].name, "to": rows[b].name}
+             for a, b in walk.links_between(graph, [root.id, *distances])]
     return {
         "ecosystem": ecosystem,
         "package": describe(root),
         "total": len(found),
         "direct": sum(distance == 1 for distance in distances.values()),
         "packages": sorted(found, key=lambda node: (node["distance"], node["name"])),
+        "links": sorted(links, key=lambda link: (link["from"], link["to"])),
         "note": DATASET_NOTE,
     }

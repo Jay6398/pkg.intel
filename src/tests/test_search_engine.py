@@ -3,7 +3,7 @@ import pytest
 from src import config
 from src.db import risk_store
 from src.search import engine as search_engine
-from src.tests.fakes import FakeModel, store_package
+from src.tests.fakes import FakeModel, store_package, vector
 
 # The query "colour" points at (1, 0). Packages closer to that direction rank higher.
 MODEL = FakeModel({"colour": (1, 0)})
@@ -235,3 +235,27 @@ def test_a_package_found_by_name_carries_its_risk(engine):
     risk_store.save_score(engine, row.id, 0, [])
     first = search_engine.search(engine, FakeModel(), "far", 2).results[0]
     assert (first.name, first.risk_score, first.risk_label) == ("far", 0, "low")
+
+
+def test_similar_packages(engine, monkeypatch):
+    monkeypatch.setattr(config, "MIN_CLOSENESS", 0.37)  # this file turns it off for other tests
+    add_similar(engine)
+    found = search_engine.similar(engine, "pypi", "rich", vector(1, 0), 10)
+    # Itself, the npm package and the one below the cut-off are left out; closest first.
+    assert [result.name for result in found] == ["near", "far", "farther", "farthest"]
+    assert len(search_engine.similar(engine, "pypi", "rich", vector(1, 0), 3)) == 3
+
+
+def test_similar_needs_an_embedding(engine):
+    add_similar(engine)
+    assert search_engine.similar(engine, "pypi", "rich", None, 3) == []
+
+
+def add_similar(engine):
+    store_package(engine, "rich", (1, 0))
+    store_package(engine, "farthest", (0.6, 0.8))
+    store_package(engine, "far", (0.8, 0.6))
+    store_package(engine, "near", (1, 0.1))
+    store_package(engine, "farther", (0.7, 0.7))
+    store_package(engine, "unrelated", (0, 1))
+    store_package(engine, "jsrich", (1, 0), ecosystem="npm")

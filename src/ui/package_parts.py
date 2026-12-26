@@ -1,7 +1,7 @@
 """HTML for the package page. Plain functions: values in, text out, everything escaped."""
 from html import escape
 
-from src.ui import components
+from src.ui import components, links
 
 PART_NAMES = {
     "vulnerabilities": "Vulnerabilities", "maintainers": "Maintainers", "staleness": "Staleness",
@@ -68,11 +68,15 @@ def tiles(details, today):
 
 
 def bar(reason):
-    """A longer bar means more of this part's points are added. Half or more turns amber."""
+    """A longer bar means more of this part's points are added.
+
+    Half or more turns amber. So does any open vulnerability, which must never look healthy.
+    """
     points, most = reason["points"], reason["max"]
     share = 0 if not points else min(round(points * 100 / most), 100)
     shown = "?" if points is None else f"+{points}"
-    colour = "heavy" if share >= 50 else "light"
+    serious = share >= 50 or (reason["part"] == "vulnerabilities" and share > 0)
+    colour = "heavy" if serious else "light"
     return (f'<li><div><span>{escape(PART_NAMES.get(reason["part"], reason["part"]))}</span>'
             f"<b>{shown}</b></div>"
             f'<div class="track"><i class="{colour}" style="width:{share}%"></i></div>'
@@ -82,3 +86,52 @@ def bar(reason):
 def score_card(reasons):
     body = "".join(bar(reason) for reason in reasons) or "<li>Not scored yet.</li>"
     return f'<div class="panel score"><h2>Why this score</h2><ul>{body}</ul></div>'
+
+
+def vulnerability_row(item):
+    fixed = item["fixed_version"]
+    fix = f"fixed in {fixed}" if fixed else "no fixed version yet"
+    severity = escape(item["severity"])
+    return (f'<li><code>{escape(item["id"])}</code><b class="severity-{severity}">{severity}</b>'
+            f"<span>{escape(fix)}</span></li>")
+
+
+def vulnerability_card(details):
+    if not details["vulnerabilities_checked"]:
+        body = "<p>Not checked for this version yet.</p>"
+    elif not details["vulnerabilities"]:
+        body = "<p>No known vulnerabilities.</p>"
+    else:
+        body = f'<ul>{"".join(map(vulnerability_row, details["vulnerabilities"]))}</ul>'
+    return f'<div class="panel vulnerabilities"><h2>Known vulnerabilities</h2>{body}</div>'
+
+
+def maintainer_card(people):
+    chips = "".join(
+        f'<span class="chip">{escape(person["name"])}'
+        f'{" (organisation)" if person["organisation"] else ""}</span>'
+        for person in people)
+    body = f'<div class="chips">{chips}</div>' if people else "<p>No maintainers published.</p>"
+    return f'<div class="panel"><h2>Maintainers</h2>{body}</div>'
+
+
+def similar_card(item, ecosystem, query, chip):
+    """Risk as number, word and colour. The mockup shows the number alone, which is not enough."""
+    address = escape(links.package_link(ecosystem, item["name"], query, chip))
+    score, label = item["risk_score"], escape(item["risk_label"])
+    if score is None:
+        risk = '<span class="severity-unknown"><small>NOT SCORED</small></span>'
+    else:
+        word = components.SHORT_LABELS.get(item["risk_label"], "")
+        risk = f'<span class="severity-{label}"><b>{int(score)}</b><small>{word}</small></span>'
+    count = components.deps_text(item["direct_dependency_count"])
+    facts = f'{components.size_text(item["size_mb"])} · {count}'
+    return (f'<a class="similar-card" href="{address}"><span><strong>{escape(item["name"])}</strong>'
+            f"<em>{escape(facts)}</em></span>{risk}</a>")
+
+
+def similar_row(found, ecosystem, query, chip):
+    cards = "".join(similar_card(item, ecosystem, query, chip) for item in found)
+    body = f'<div class="similar">{cards}</div>' if found else \
+        '<p class="none">No similar package found.</p>'
+    return f'<div class="similar-row"><h2>Similar, but different</h2>{body}</div>'

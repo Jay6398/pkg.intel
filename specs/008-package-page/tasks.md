@@ -77,12 +77,12 @@ decision 2).
 
 **Independent Test**: open npm `request`, then a package with none.
 
-- [ ] T016 [US2] Add to `src/tests/test_package_api.py` and `src/tests/test_ui_package.py`: none known, not checked,
+- [X] T016 [US2] Add to `src/tests/test_package_api.py` and `src/tests/test_ui_package.py`: none known, not checked,
       a new version after the check, no fixed version, worst first, organisation marked, no maintainers
-- [ ] T017 [US2] Add `maintainers()` and `vulnerabilities()` to `src/db/package_store.py`, and both to
+- [X] T017 [US2] Add `maintainers()` and `vulnerabilities()` to `src/db/package_store.py`, and both to
       `src/details/service.py`, following data-model.md `Details.vulnerabilities_checked`, `Details.vulnerabilities`,
       `Vulnerability.severity` and `Vulnerability.fixed_version`
-- [ ] T018 [US2] Add their two cards to `src/ui/package_parts.py`, `src/ui/package_view.py` and `src/ui/package.css`
+- [X] T018 [US2] Add their two cards to `src/ui/package_parts.py`, `src/ui/package_view.py` and `src/ui/package.css`
 
 **Checkpoint**: "none known" and "not checked" are never confused.
 
@@ -92,23 +92,23 @@ decision 2).
 
 ### Tests
 
-- [ ] T019 [P] [US3] In `src/tests/test_graph_service.py` and `src/tests/test_graph_api.py`, expect `links` in the
+- [X] T019 [P] [US3] In `src/tests/test_graph_service.py` and `src/tests/test_graph_api.py`, expect `links` in the
       blast radius
-- [ ] T020 [P] [US3] Create `src/tests/test_ui_graph.py`: the 40 limit keeps the nearest; positions do not overlap;
+- [X] T020 [P] [US3] Create `src/tests/test_ui_graph.py`: the 40 limit keeps the nearest; positions do not overlap;
       loops and repeats appear once; levels 1 to 3; lines only between neighbouring columns; node links keep `q` and the chip, and escaping
-- [ ] T021 [P] [US3] Add page tests to `src/tests/test_ui_package.py`: tabs, levels, counts, list holds every
+- [X] T021 [P] [US3] Add page tests to `src/tests/test_ui_package.py`: tabs, levels, counts, list holds every
       package, unknown dependencies, deeper levels note, one failing section leaves the others
 
 ### Implementation
 
-- [ ] T022 [US3] Return `links` from `blast_radius` in `src/graph/service.py`
-- [ ] T023 [US3] Add `graph()` and `blast_radius()` to `src/ui/api_client.py`
-- [ ] T024 [US3] Create `src/ui/graph_layout.py`: pure functions choosing and placing nodes and lines
+- [X] T022 [US3] Return `links` from `blast_radius` in `src/graph/service.py`
+- [X] T023 [US3] Add `graph()` and `blast_radius()` to `src/ui/api_client.py`
+- [X] T024 [US3] Create `src/ui/graph_layout.py`: pure functions choosing and placing nodes and lines
       (research.md, decision 3)
-- [ ] T025 [US3] Create `src/ui/graph_html.py`: nodes as links built with `links.package_link`, keeping `q` and the
+- [X] T025 [US3] Create `src/ui/graph_html.py`: nodes as links built with `links.package_link`, keeping `q` and the
       chip, lines as turned boxes, full name as a tooltip, and the "All packages" list. Colours as in `docs/design.md` section 4: the main package a glowing primary circle,
       dependencies outlined in the accent colour, dependents in the low-risk green, lines to match
-- [ ] T026 [US3] Add the graph card to `src/ui/package_view.py` and `src/ui/package.css`: the two tabs and the level
+- [X] T026 [US3] Add the graph card to `src/ui/package_view.py` and `src/ui/package.css`: the two tabs and the level
       control (both `required=True`), notes from contracts/page.md ("more levels below" when a fetched
       package is deeper than the chosen level, or the API says `truncated`), drawing scrolls inside the card
 
@@ -118,11 +118,11 @@ decision 2).
 
 **Independent Test**: open `httpx`.
 
-- [ ] T027 [US4] Test in `src/tests/test_search_engine.py` and `src/tests/test_ui_package.py`: similar links keep `q` and the chip; itself left out, other
+- [X] T027 [US4] Test in `src/tests/test_search_engine.py` and `src/tests/test_ui_package.py`: similar links keep `q` and the chip; itself left out, other
       ecosystem left out, cut-off applied, at most 3, order by closeness, not prepared gives none
-- [ ] T028 [US4] Add `similar()` to `src/search/engine.py` and use it in `src/details/service.py` (data-model.md
+- [X] T028 [US4] Add `similar()` to `src/search/engine.py` and use it in `src/details/service.py` (data-model.md
       `Similar`)
-- [ ] T029 [US4] Add the "Similar, but different" row, each risk as number, LOW/MED/HIGH label and colour (the
+- [X] T029 [US4] Add the "Similar, but different" row, each risk as number, LOW/MED/HIGH label and colour (the
       mockup's bare number breaks constitution VI), to `src/ui/package_parts.py`, `src/ui/package_view.py` and
       `src/ui/package.css`
 

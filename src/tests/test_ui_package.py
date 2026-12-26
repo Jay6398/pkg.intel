@@ -25,6 +25,8 @@ def details(**changes):
             reason("staleness", 0, 20, "Last release this month"),
             reason("depth", 4, 15, "6 packages in the tree, 2 levels"),
             reason("deprecation", 0, 10, "Not deprecated")],
+        "maintainers": [{"name": "ann", "organisation": False}],
+        "vulnerabilities_checked": True, "vulnerabilities": [], "similar": [],
     }
     return {**values, **changes}
 
@@ -88,6 +90,10 @@ def served(monkeypatch):
 
     monkeypatch.setattr(api_client, "package", package)
     monkeypatch.setattr(api_client, "status", lambda: None)
+    monkeypatch.setattr(api_client, "graph",
+                        lambda e, n: api_client.Reply("ok", data=graph_data()))
+    monkeypatch.setattr(api_client, "blast_radius",
+                        lambda e, n: api_client.Reply("ok", data=blast_data()))
     replies.append(asked)
     return replies
 
@@ -134,3 +140,103 @@ def test_a_name_only_package(served):
     html = drawn(page(package="pypi/httpx"))
     assert "known by name only" in html
     assert "pip install" not in html and "Why this score" not in html
+
+
+def test_vulnerabilities():
+    found = [{"id": "GHSA-a", "severity": "high", "fixed_version": "2.0"},
+             {"id": "GHSA-b", "severity": "low", "fixed_version": None}]
+    html = package_parts.vulnerability_card(details(vulnerabilities_checked=True,
+                                                    vulnerabilities=found))
+    for words in ("GHSA-a", ">high<", "fixed in 2.0", "no fixed version yet"):
+        assert words in html
+
+
+def test_none_known_is_not_the_same_as_not_checked():
+    none = package_parts.vulnerability_card(details(vulnerabilities_checked=True,
+                                                    vulnerabilities=[]))
+    unchecked = package_parts.vulnerability_card(details(vulnerabilities_checked=False,
+                                                         vulnerabilities=[]))
+    assert "No known vulnerabilities." in none and "Not checked" not in none
+    assert "Not checked for this version yet." in unchecked and "No known" not in unchecked
+
+
+def test_maintainers():
+    html = package_parts.maintainer_card([{"name": "<b>x", "organisation": True}])
+    assert "&lt;b&gt;x" in html and "organisation" in html
+    assert "No maintainers published." in package_parts.maintainer_card([])
+
+
+def graph_node(name, level, **changes):
+    values = {"name": name, "level": level, "dependencies": "known", "risk_score": None,
+              "risk_label": "not scored"}
+    return {**values, **changes}
+
+
+def graph_data(**changes):
+    values = {
+        "nodes": [graph_node("httpx", 0), graph_node("idna", 1), graph_node("deep", 2)],
+        "links": [{"from": "httpx", "to": "idna"}, {"from": "idna", "to": "deep"}],
+        "truncated": False,
+    }
+    return {**values, **changes}
+
+
+def blast_data():
+    return {"total": 1, "direct": 1, "links": [{"from": "openai", "to": "httpx"}],
+            "packages": [{**graph_node("openai", 0), "distance": 1}]}
+
+
+def test_depends_on_is_shown_first(served):
+    html = drawn(page(package="pypi/httpx"))
+    assert "idna" in html and "deep" in html and "openai" not in html
+    assert "There are more levels below." not in html
+
+
+def test_fewer_levels(served):
+    app = page(package="pypi/httpx")
+    app.session_state["levels"] = 1
+    html = drawn(app.run())
+    assert "idna" in html and ">deep<" not in html
+    assert "There are more levels below." in html
+
+
+def test_depended_on_by(served):
+    app = page(package="pypi/httpx")
+    app.session_state["direction"] = "Depended on by"
+    html = drawn(app.run())
+    assert "openai" in html and "1 stored packages depend on this, 1 directly." not in html
+    assert "1 stored package depends on this, 1 directly." in html
+
+
+@pytest.mark.parametrize("status,words", [
+    ("not published", "Its dependencies are not known."),
+    ("known", "It has no dependencies."),
+])
+def test_no_dependencies_is_not_unknown(served, monkeypatch, status, words):
+    alone = graph_data(nodes=[graph_node("httpx", 0, dependencies=status)], links=[])
+    monkeypatch.setattr(api_client, "graph", lambda e, n: api_client.Reply("ok", data=alone))
+    assert words in drawn(page(package="pypi/httpx"))
+
+
+def test_a_failing_graph_leaves_the_rest(served, monkeypatch):
+    down = api_client.Reply("unavailable", message="The database cannot be reached.")
+    monkeypatch.setattr(api_client, "graph", lambda e, n: down)
+    html = drawn(page(package="pypi/httpx"))
+    assert "The database cannot be reached." in html
+    assert "Why this score" in html and "Maintainers" in html
+
+
+def test_similar_cards_show_number_word_and_colour():
+    found = [{"name": "flask", "size_mb": 0.5, "direct_dependency_count": 6, "risk_score": 41,
+              "risk_label": "medium"}]
+    html = package_parts.similar_row(found, "pypi", "web", None)
+    assert "41" in html and ">MED<" in html and "severity-medium" in html
+    assert 'href="?package=pypi%2Fflask&amp;q=web"' in html
+    assert "No similar package found." in package_parts.similar_row([], "pypi", "", None)
+
+
+@pytest.mark.parametrize("part,points,colour", [
+    ("vulnerabilities", 5, "heavy"), ("depth", 4, "light"), ("maintainers", 10, "heavy")])
+def test_bar_colour(part, points, colour):
+    most = {"vulnerabilities": 35, "depth": 15, "maintainers": 20}[part]
+    assert f'class="{colour}"' in package_parts.bar(reason(part, points, most, "x"))

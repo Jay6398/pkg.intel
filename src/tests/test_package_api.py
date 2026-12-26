@@ -1,7 +1,8 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
 
 from src.db import models, session
 from src.tests.fakes import store_links, store_package
@@ -23,7 +24,8 @@ def test_the_facts(engine):
         "ecosystem": "pypi", "name": "rich", "loaded": True, "version": "2.0",
         "summary": "Pretty output", "size_mb": 1.5, "direct_dependency_count": 1,
         "last_release": "2026-03-04", "risk_score": None, "risk_label": "not scored",
-        "risk_reasons": [],
+        "risk_reasons": [], "maintainers": [{"name": "ann", "organisation": False}],
+        "vulnerabilities_checked": False, "vulnerabilities": [], "similar": [],
     }
 
 
@@ -72,3 +74,54 @@ def test_database_that_cannot_be_reached():
     broken = session.make_engine("postgresql://nobody:hunter2@127.0.0.1:1/none")
     status, body = ask(broken, "/packages/pypi/rich")
     assert status == 503 and "hunter2" not in str(body)
+
+
+def add_vulnerability(engine, name, osv_id, severity, fixed=None):
+    with Session(engine) as db, db.begin():
+        package_id = db.scalar(select(models.Package.id).where(models.Package.name == name))
+        db.add(models.Vulnerability(package_id=package_id, osv_id=osv_id, severity=severity,
+                                    fixed_version=fixed))
+
+
+def checked(engine, name, version):
+    with engine.begin() as connection:
+        connection.execute(update(models.Package).where(models.Package.name == name)
+                           .values(vulns_version=version))
+
+
+def test_vulnerabilities_worst_first(engine):
+    store_package(engine, "rich")
+    checked(engine, "rich", "1.0")
+    add_vulnerability(engine, "rich", "GHSA-low", "low", "1.1")
+    add_vulnerability(engine, "rich", "GHSA-crit", "critical")
+    _, body = ask(engine, "/packages/pypi/rich")
+    assert body["vulnerabilities_checked"] is True
+    assert body["vulnerabilities"] == [
+        {"id": "GHSA-crit", "severity": "critical", "fixed_version": None},
+        {"id": "GHSA-low", "severity": "low", "fixed_version": "1.1"}]
+
+
+@pytest.mark.parametrize("asked_for", [None, "0.9"])  # never checked, or before the new release
+def test_not_checked_sends_no_old_rows(engine, asked_for):
+    store_package(engine, "rich")
+    checked(engine, "rich", asked_for)
+    add_vulnerability(engine, "rich", "GHSA-old", "high")
+    _, body = ask(engine, "/packages/pypi/rich")
+    assert body["vulnerabilities_checked"] is False and body["vulnerabilities"] == []
+
+
+def test_maintainers_and_organisation(engine):
+    store_package(engine, "rich", maintainers=["zed", "ann"], organisation="acme")
+    _, body = ask(engine, "/packages/pypi/rich")
+    assert body["maintainers"] == [
+        {"name": "acme", "organisation": True},
+        {"name": "ann", "organisation": False},
+        {"name": "zed", "organisation": False}]
+
+
+def test_similar(engine):
+    store_package(engine, "rich", (1, 0))
+    store_package(engine, "near", (1, 0.1))
+    _, body = ask(engine, "/packages/pypi/rich")
+    assert body["similar"] == [{"name": "near", "size_mb": 1.5, "direct_dependency_count": 0,
+                                "risk_score": None, "risk_label": "not scored"}]
