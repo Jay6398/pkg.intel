@@ -522,6 +522,11 @@ def risk_score(vuln, maintainers, staleness, depth, deprecated):
 
 **Blast radius** is shown separately, not mixed into the score. It measures impact (how many packages depend on this one), whereas the score measures likelihood of trouble.
 
+**Graph and blast radius (decided 2026-12-26).** `GET /graph/{ecosystem}/{name}` goes 3 levels deep
+(`GRAPH_MAX_LEVELS`). Name-only stubs are end points marked "not loaded" and are not fetched to expand them.
+`GET /blast-radius/{ecosystem}/{name}` has no level limit and counts stored packages only. npm links include
+required peer dependencies.
+
 ---
 
 ## 12. Ingestion and scheduling
@@ -711,6 +716,19 @@ compared with OSV's single-package lookup all matched. Scores: none high, 22 med
   the newest earlier version it knows and name it in the reason. Depth is now known for all 200.
 - **Before loading 1,500 per ecosystem (M7):** at this rate a first run would take about an hour.
 - **Weights:** still to be reviewed (`specs/005-risk-score/review.md`).
+
+### Graph results (run 2026-12-26)
+
+Both answers were correct for 5 packages per ecosystem, checked against a separate database walk of the links.
+All 735 stored packages (200 loaded, 535 stubs) answered both without an error, and no data changed.
+
+| Criterion | Target | Measured |
+|---|---|---|
+| Requests answered in under 1 second | 95% | Pass, 1,470 of 1,470 (95th percentile 54 ms, slowest 255 ms) |
+
+- **Shallow npm graphs:** `react-scripts` lists 179 dependencies, 158 of them not loaded. `truncated` is false there,
+  because nothing is stored below a stub.
+- **Before M7:** each request reads one ecosystem's whole graph. Time it again with 1,500 packages per ecosystem.
 
 ---
 

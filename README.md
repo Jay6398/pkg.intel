@@ -2,7 +2,7 @@
 
 Search PyPI and npm packages in plain English. See size, dependencies, a risk score, a dependency graph, and lighter or safer alternatives.
 
-> Status: in development. The database, the PyPI and npm loaders, the search endpoint and the risk scores work. Screens are not built yet.
+> Status: in development. The database, the PyPI and npm loaders, the search endpoint, the risk scores, and the dependency graph and blast radius endpoints work. Screens are not built yet.
 
 ## What it does
 - Semantic search: type "a lightweight alternative to pandas" and get ranked packages.
@@ -79,6 +79,19 @@ python -m src.jobs.score_risk          # scores again from stored data, without 
 
 Search results show each score with its reasons. The weights and thresholds are in `src/risk/config.py`;
 run `score_risk` after changing them.
+
+## Dependency graph and blast radius
+
+With the API running (see Search):
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/graph/pypi/requests | ConvertTo-Json -Depth 5
+Invoke-RestMethod http://127.0.0.1:8000/blast-radius/pypi/idna | ConvertTo-Json -Depth 5
+```
+
+`/graph` lists what a package needs, to 3 levels. `/blast-radius` lists the stored packages that need it, directly or
+indirectly. A package marked `not loaded` is known by name only, so its own dependencies are not shown. Scoped npm
+names work as they are (`/graph/npm/@types/node`).
 
 ## Test
 

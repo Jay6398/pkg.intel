@@ -84,7 +84,7 @@ def test_unexpected_error(engine, monkeypatch):
     monkeypatch.setattr(api.search_engine, "search", boom)
     status, body = ask(engine, "/search?q=a")
     assert status == 500
-    assert body == {"error": "Something went wrong while searching."}
+    assert body == {"error": "Something went wrong."}
 
 
 def test_ecosystem_setting(engine):
