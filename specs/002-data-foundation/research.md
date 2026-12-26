@@ -61,5 +61,6 @@ once, after the last package.
 
 ## 8. Speed
 
-100 packages need about 300 requests with a 0.5 second pause. The spike's rate gives roughly 4 to 5 minutes,
-inside the 10 minute target.
+100 packages need about 300 requests with a 0.5 second pause. **Checked** on 2026-12-25: opening a new
+connection for every request took 56 seconds for 10 packages, close to the 10 minute target for 100. One
+shared connection per run is therefore used.

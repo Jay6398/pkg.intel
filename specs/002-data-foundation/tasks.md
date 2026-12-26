@@ -55,21 +55,21 @@ stored data use the test database.
 
 ### Tests
 
-- [ ] T017 [P] [US2] Save trimmed sample responses in `src/tests/samples/` (ranked list, PyPI package, organisation-owned package, project status)
-- [ ] T018 [P] [US2] Write tests in `src/tests/test_http.py`: retries, `Retry-After`, not found, identification
-- [ ] T019 [P] [US2] Write tests in `src/tests/test_pypi.py`: fields, dependencies with version ranges and normalised names, wheel choice, size from the file end, organisation with and without people, deprecation
-- [ ] T020 [P] [US2] Write tests in `src/tests/test_top_packages.py` and `src/tests/test_build_package_list.py`: 1,500 rows written, and a failed or short download leaves the file unchanged
-- [ ] T021 [P] [US2] Write tests in `src/tests/test_store.py`: a package is saved with links, stubs and usage record; a stub is completed and keeps its links; self and circular dependencies; a failure saves nothing
-- [ ] T022 [P] [US2] Write tests in `src/tests/test_ingest.py`: default and given limit, limit below 1 rejected, one failure does not stop the run, progress lines, summary, run record, dependents count, and plain messages for a stopped database, missing tables or a missing list file (FR-019)
+- [X] T017 [P] [US2] Save trimmed sample responses in `src/tests/samples/` (ranked list, PyPI package, organisation-owned package, project status)
+- [X] T018 [P] [US2] Write tests in `src/tests/test_http.py`: retries, `Retry-After`, not found, identification
+- [X] T019 [P] [US2] Write tests in `src/tests/test_pypi.py`: fields, dependencies with version ranges and normalised names, wheel choice, size from the file end, organisation with and without people, deprecation
+- [X] T020 [P] [US2] Write tests in `src/tests/test_top_packages.py` and `src/tests/test_build_package_list.py`: 1,500 rows written, and a failed or short download leaves the file unchanged
+- [X] T021 [P] [US2] Write tests in `src/tests/test_store.py`: a package is saved with links, stubs and usage record; a stub is completed and keeps its links; self and circular dependencies; a failure saves nothing
+- [X] T022 [P] [US2] Write tests in `src/tests/test_ingest.py`: default and given limit, limit below 1 rejected, one failure does not stop the run, progress lines, summary, run record, dependents count, and plain messages for a stopped database, missing tables or a missing list file (FR-019)
 
 ### Implementation
 
-- [ ] T023 [US2] Create `src/fetchers/http.py` with the pause, timeout, retries, `Retry-After` and identification
-- [ ] T024 [P] [US2] Create `src/fetchers/top_packages.py` and `src/jobs/build_package_list.py`, writing the file described in data-model.md "The package list file", with the exit codes in contracts/commands.md
-- [ ] T025 [US2] Create `src/fetchers/pypi.py` (research.md sections 4 and 5). A size that cannot be downloaded is left empty with a warning
-- [ ] T026 [US2] Create `src/db/store.py`: save one package in one transaction (research.md section 7), following data-model.md `package.name`, `package.source`, `package_dependency.depends_on_id`, `maintainer.username` and `package_usage.first_added_at`
-- [ ] T027 [US2] Create `src/jobs/ingest.py`: read the list, apply the limit, load each package, show progress, recount dependents, write the run record following data-model.md `ingest_run.status` and `ingest_run.packages_updated`. Give plain messages for a stopped database, missing tables or a missing list file (FR-019), with the output and exit codes in contracts/commands.md
-- [ ] T028 [US2] Run `python -m src.jobs.build_package_list`, then `python -m src.jobs.ingest --limit 10`, and look through the stored rows for wrong values
+- [X] T023 [US2] Create `src/fetchers/http.py` with the pause, timeout, retries, `Retry-After` and identification
+- [X] T024 [P] [US2] Create `src/fetchers/top_packages.py` and `src/jobs/build_package_list.py`, writing the file described in data-model.md "The package list file", with the exit codes in contracts/commands.md
+- [X] T025 [US2] Create `src/fetchers/pypi.py` (research.md sections 4 and 5). A size that cannot be downloaded is left empty with a warning
+- [X] T026 [US2] Create `src/db/store.py`: save one package in one transaction (research.md section 7), following data-model.md `package.name`, `package.source`, `package_dependency.depends_on_id`, `maintainer.username` and `package_usage.first_added_at`
+- [X] T027 [US2] Create `src/jobs/ingest.py`: read the list, apply the limit, load each package, show progress, recount dependents, write the run record following data-model.md `ingest_run.status` and `ingest_run.packages_updated`. Give plain messages for a stopped database, missing tables or a missing list file (FR-019), with the output and exit codes in contracts/commands.md
+- [X] T028 [US2] Run `python -m src.jobs.build_package_list`, then `python -m src.jobs.ingest --limit 10`, and look through the stored rows for wrong values
 
 ## Phase 5: User Story 3 - Run it again safely (Priority: P3)
 
