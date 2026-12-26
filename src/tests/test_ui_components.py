@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from src import config
-from src.ui import components
+from src.ui import components, theme
 
 TODAY = date(2026, 12, 26)
 
@@ -93,3 +93,8 @@ def test_header_date():
 def test_a_card_name_opens_its_page_and_keeps_the_search():
     card = components.card(result(), TODAY, "http client", "pypi")
     assert 'href="?package=pypi%2Fhttpx&amp;q=http+client&amp;ecosystem=pypi"' in card
+
+
+def test_the_whole_card_is_the_link_but_the_reasons_still_open():
+    css = theme.STYLES.read_text(encoding="utf-8")
+    assert ".card a.name::after" in css and ".card details { position: relative; z-index: 1;" in css
