@@ -1,14 +1,22 @@
 import pytest
 
-from src.search import query
+from src.search import names, query
 
-STORED = {"requests", "python-dateutil", "rich"}
+def index(*stored):
+    return names.build_index([("pypi", name) for name in stored])
+
+
+def bare(named):
+    return [name for _, name in named]
+
+
+STORED = index("requests", "python-dateutil", "rich")
 
 
 @pytest.mark.parametrize("asked", ["requests", "  Requests ", "python_dateutil", "Python.Dateutil"])
 def test_a_stored_name_on_its_own(asked):
     parsed = query.parse(asked, STORED)
-    assert parsed.kind == "name" and len(parsed.named) == 1 and parsed.named[0] in STORED
+    assert parsed.kind == "name" and bare(parsed.named)[0] in ("requests", "python-dateutil")
 
 
 @pytest.mark.parametrize("asked", ["library for HTTP requests", "flask", "rich text"])
@@ -18,12 +26,12 @@ def test_anything_else_is_plain_words(asked):
     assert parsed.other_words == asked
 
 
-KNOWN = {"requests", "python-dateutil", "rich", "pandas"}
+KNOWN = index("requests", "python-dateutil", "rich", "pandas")
 
 
 def parsed(asked):
     found = query.parse(asked, KNOWN)
-    return found.kind, found.named, found.unknown
+    return found.kind, bare(found.named), found.unknown
 
 
 @pytest.mark.parametrize("phrase", [
@@ -78,3 +86,20 @@ def test_keeps_the_other_words():
     found = query.parse("alternative to requests with async support", KNOWN)
     assert found.other_words == "with async support"
     assert query.parse("something similar to rich", KNOWN).other_words == ""
+
+
+BOTH = names.build_index([("npm", "express"), ("pypi", "express"), ("npm", "@babel/core")])
+
+
+@pytest.mark.parametrize("asked,kind", [
+    ("@babel/core", "name"), ("alternative to @babel/core?", "comparison"),
+    ("@babel/core alternative", "comparison"),
+])
+def test_scoped_names(asked, kind):
+    found = query.parse(asked, BOTH)
+    assert (found.kind, found.named) == (kind, [("npm", "@babel/core")])
+
+
+def test_a_name_stored_in_both_ecosystems_names_both():
+    found = query.parse("alternative to express", BOTH)
+    assert sorted(found.named) == [("npm", "express"), ("pypi", "express")]

@@ -2,7 +2,6 @@
 import io
 import re
 import zipfile
-from dataclasses import dataclass, field
 from datetime import date
 
 from packaging.requirements import InvalidRequirement, Requirement
@@ -10,6 +9,7 @@ from packaging.utils import canonicalize_name
 
 from src import config
 from src.fetchers import http
+from src.fetchers.package import PackageData, read_keywords
 
 TAIL_BYTES = 1024 * 1024
 MB = 1024 * 1024
@@ -17,31 +17,6 @@ MB = 1024 * 1024
 LINUX_WHEEL = re.compile(
     r"-(cp312-cp312|cp3([2-9]|1[0-2])-abi3|py3-none|py2\.py3-none)-\S*manylinux\S*x86_64"
 )
-
-
-@dataclass
-class PackageData:
-    """What is stored about one package."""
-
-    name: str
-    version: str
-    summary: str | None
-    size_mb: float | None
-    dependencies: dict | None  # name -> version range. None means unknown.
-    maintainers: list
-    organisation: str | None
-    last_release: date | None
-    is_deprecated: bool
-    warnings: list
-    size_unchanged: bool = False  # kept from the last run, not measured again
-    keywords: list = field(default_factory=list)  # a new, empty list for each package
-
-
-def read_keywords(text):
-    """PyPI gives keywords as one string, split by commas or else by spaces."""
-    text = text or ""
-    words = text.split(",") if "," in text else text.split()
-    return [word.strip() for word in words if word.strip()]
 
 
 def read_dependencies(lines, has_wheel):
@@ -125,6 +100,7 @@ def fetch_package(name, stats, known=None):
     has_wheel = any(f["packagetype"] == "bdist_wheel" for f in files)
     uploads = [f["upload_time"][:10] for f in files]
     return PackageData(
+        ecosystem="pypi",
         name=canonicalize_name(name),
         version=info["version"],
         summary=info.get("summary") or None,

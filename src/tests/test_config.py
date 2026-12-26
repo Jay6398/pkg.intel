@@ -12,3 +12,9 @@ def test_search_defaults():
     assert config.MAX_QUERY_LENGTH == 200
     assert 0 < config.MIN_CLOSENESS < 1
     assert config.TEST_QUERIES_PATH.name == "test_queries.json"
+
+
+def test_ecosystems_and_fixed_npm_addresses():
+    assert config.ECOSYSTEMS == ("pypi", "npm")
+    for url in (config.NPM_URL, config.NPM_DOWNLOADS_URL, config.NPM_RANKING_URL):
+        assert url.startswith("https://")

@@ -87,3 +87,10 @@ def test_explains_a_model_that_cannot_be_loaded(engine, capsys):
 
     assert prepare_search.run(engine, broken) == 1
     assert "Problem: The search model" in capsys.readouterr().out
+
+
+def test_npm_packages_are_prepared_and_labelled(engine, capsys):
+    store.save_package(engine, package("chalk", ecosystem="npm"))
+    code, fake = prepare(engine)
+    assert code == 0 and fake.texts == ["chalk. s"]
+    assert "npm  chalk" in capsys.readouterr().out

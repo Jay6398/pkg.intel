@@ -1,0 +1,23 @@
+{
+  "name": "demo-lib",
+  "dist-tags": {"latest": "2.1.0"},
+  "maintainers": [{"name": "zed_example"}, {"name": "ann_example"}],
+  "time": {"created": "2020-01-01T00:00:00.000Z", "2.1.0": "2026-03-04T10:00:00.000Z",
+           "modified": "2026-05-05T00:00:00.000Z"},
+  "versions": {
+    "2.1.0": {
+      "description": "A demo library",
+      "keywords": ["http", " client ", ""],
+      "dist": {"unpackedSize": 2097152},
+      "dependencies": {
+        "plain": "^1.0.0", "both": "^2.0.0", "maybe": "^1.0.0",
+        "renamed": "npm:@scope/real@^3.0.0", "from-git": "git+https://example.com/x.git",
+        "from-file": "file:../x", "from-hub": "someone/project", "any": ""
+      },
+      "optionalDependencies": {"maybe": "^1.0.0"},
+      "peerDependencies": {"both": ">=1", "needed-peer": ">=4", "extra-peer": ">=5"},
+      "peerDependenciesMeta": {"extra-peer": {"optional": true}},
+      "devDependencies": {"test-tool": "^9.0.0"}
+    }
+  }
+}

@@ -84,9 +84,18 @@ Developers pick libraries by guesswork: a quick search, a glance at stars, and h
 | OSV.dev API | Vulnerabilities (batch endpoint) | Free, no key |
 | GitHub API | Maintainers, last commit | Free with token |
 | Top PyPI Packages (hugovk) | Ranked list of popular Python packages | Free |
-| ecosyste.ms / npm-high-impact | Ranked lists of popular npm packages | Free |
+| npm-high-impact (via unpkg.com) | npm names ranked by number of dependents | Free |
 
 Confirm each endpoint's current format and limits in its docs before launch.
+
+**Ranking npm (decided 2026-12-26):** by number of dependents, not downloads. The most-downloaded list is mostly
+low-level helpers: `express` is 264th by downloads and 38th by dependents. npm rows in `packages.csv` therefore
+have no download number.
+
+**Ecosystem filter and language wording (decided 2026-12-26):** search takes an optional `ecosystem` (`pypi` or
+`npm`). Without it, clear wording limits the results: "Python equivalent of…", "Node package…", "… in Python",
+"… for Node". A word that only describes the task ("JavaScript parser") does not, except that "for <language>"
+at the end of a query does. The filter wins over the wording, and the answer says so.
 
 ---
 
@@ -657,6 +666,23 @@ The first 100 packages of the ranked list are loaded from PyPI: all 100 succeede
 **Open question for the data foundation feature:** size without dependencies can mislead. `polars` measures 4.7 MB because its main code is in a separate dependency, while `pandas` measures 41.5 MB. Decide how "lighter" (section 16) handles this.
 
 All four passed, so M1 can start.
+
+### npm results (run 2026-12-26)
+
+100 npm packages loaded next to the 100 PyPI ones, with none failing, and a second load changed no counts. Both
+ecosystems load in about 6 minutes. 4 npm packages publish no size.
+
+| Criterion | Target | Measured |
+|---|---|---|
+| npm and cross-ecosystem queries with an expected package in the top 5 | 8 of 10 | Pass, 13 of 14 |
+| Queries answered in under 1 second | 95% | Pass, 44 of 44 |
+| The earlier PyPI queries, limited to PyPI | as before | Unchanged, including the comparison miss (8 of 12) |
+
+- **Weak answers:** "Python equivalent of express" puts `fastapi` fourth, behind three HTTP clients, and
+  "JavaScript alternative to pytest" returns nothing. Run `check_search` again when more packages are loaded.
+- **Before loading 1,500 per ecosystem (M7):** npm registry documents can be large (`next` is 32 MB), and weekly
+  downloads are fetched one package at a time.
+- **Stubs:** 100 npm packages created 533 stubs.
 
 ---
 

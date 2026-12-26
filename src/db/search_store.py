@@ -1,20 +1,20 @@
 """Database reads for search, and saving embeddings. Never calls the internet."""
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.orm import Session
 
 from src.db import models
-from src.db.store import ECOSYSTEM
 
 Package = models.Package
 # A full package is one that has been fetched, not just named by a dependency.
-FULL = (Package.ecosystem == ECOSYSTEM, Package.is_stub.is_(False))
+FULL = (Package.is_stub.is_(False),)
+KEY = tuple_(Package.ecosystem, Package.name)  # what identifies a package
 
 
 def preparation_rows(engine):
     """What is needed to prepare each full package."""
     query = select(
-        Package.id, Package.name, Package.summary, Package.keywords, Package.embedded_from
-    ).where(*FULL).order_by(Package.name)
+        Package.id, Package.ecosystem, Package.name, Package.summary, Package.keywords, Package.embedded_from
+    ).where(*FULL).order_by(Package.ecosystem, Package.name)
     with Session(engine) as session:
         return session.execute(query).all()
 
@@ -28,9 +28,11 @@ def save_embedding(engine, package_id, vector, embedded_from):
         )
 
 
-def full_names(engine):
+def full_packages(engine):
+    """(ecosystem, name) of every full package."""
+    query = select(Package.ecosystem, Package.name).where(*FULL)
     with Session(engine) as session:
-        return set(session.scalars(select(Package.name).where(*FULL)))
+        return [tuple(row) for row in session.execute(query)]
 
 
 def prepared_count(engine):
@@ -39,27 +41,30 @@ def prepared_count(engine):
         return session.scalar(query)
 
 
-def details(engine, names):
-    """The stored facts and embedding of each named package."""
+def details(engine, packages):
+    """The stored facts and embedding of each (ecosystem, name)."""
     query = select(
-        Package.name, Package.summary, Package.keywords, Package.size_mb,
+        Package.ecosystem, Package.name, Package.summary, Package.keywords, Package.size_mb,
         Package.direct_dependency_count, Package.embedding,
-    ).where(*FULL, Package.name.in_(names)).order_by(Package.name)
+    ).where(*FULL, KEY.in_(packages)).order_by(Package.ecosystem, Package.name)
     with Session(engine) as session:
         return session.execute(query).all()
 
 
-def nearest(engine, vector, limit, exclude=()):
-    """The closest prepared packages, best first, without the excluded names."""
+def nearest(engine, vector, limit, ecosystem=None, exclude=()):
+    """The closest prepared packages, best first, without the excluded ones."""
     # "Cosine distance" compares directions: 0 means the same meaning. pgvector computes it.
     distance = Package.embedding.cosine_distance(vector)
+    wanted = [*FULL, Package.embedding.is_not(None), KEY.not_in(list(exclude))]
+    if ecosystem:
+        wanted.append(Package.ecosystem == ecosystem)
     query = (
         select(
-            Package.name, Package.summary, Package.size_mb, Package.direct_dependency_count,
-            (1 - distance).label("closeness"),
+            Package.ecosystem, Package.name, Package.summary, Package.size_mb,
+            Package.direct_dependency_count, (1 - distance).label("closeness"),
         )
-        .where(*FULL, Package.embedding.is_not(None), Package.name.not_in(list(exclude)))
-        .order_by(distance, Package.name)
+        .where(*wanted)
+        .order_by(distance, Package.ecosystem, Package.name)
         .limit(limit)
     )
     with Session(engine) as session:

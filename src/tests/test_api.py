@@ -24,7 +24,7 @@ def test_answer_shape(engine):
     assert status == 200
     assert body == {
         "query": "pretty output",
-        "results": [{"name": "rich", "summary": "s", "size_mb": 1.5,
+        "results": [{"ecosystem": "pypi", "name": "rich", "summary": "s", "size_mb": 1.5,
                      "direct_dependency_count": 0, "closeness": 1.0}],
         "left_out": [], "unknown": [], "message": None,
     }
@@ -37,6 +37,7 @@ def test_answer_shape(engine):
     ("/search?q=a&limit=0", "from 1 to 50"),
     ("/search?q=a&limit=51", "from 1 to 50"),
     ("/search?q=a&limit=many", "from 1 to 50"),
+    ("/search?q=a&ecosystem=rubygems", "must be pypi or npm"),
 ])
 def test_refused_requests(engine, path, words):
     status, body = ask(engine, path)
@@ -83,3 +84,10 @@ def test_unexpected_error(engine, monkeypatch):
     status, body = ask(engine, "/search?q=a")
     assert status == 500
     assert body == {"error": "Something went wrong while searching."}
+
+
+def test_ecosystem_setting(engine):
+    store_package(engine, "rich", (0, 0, 1))
+    store_package(engine, "chalk", (0, 0, 1), ecosystem="npm")
+    status, body = ask(engine, "/search?q=colours&ecosystem=npm")
+    assert status == 200 and [r["name"] for r in body["results"]] == ["chalk"]

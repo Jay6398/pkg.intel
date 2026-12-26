@@ -59,7 +59,7 @@ def make_wheel(*sizes):
 
 def package(name="rich", **changes):
     values = {
-        "name": name, "version": "1.0", "summary": "s", "size_mb": 1.5, "dependencies": {},
+        "ecosystem": "pypi", "name": name, "version": "1.0", "summary": "s", "size_mb": 1.5, "dependencies": {},
         "maintainers": ["ann"], "organisation": None, "last_release": date(2026, 1, 1),
         "is_deprecated": False, "warnings": [],
     }
@@ -98,6 +98,7 @@ def store_package(engine, name, numbers=None, **changes):
     with engine.begin() as connection:
         connection.execute(
             update(models.Package)
-            .where(models.Package.name == name)
+            .where(models.Package.name == name,
+                   models.Package.ecosystem == changes.get("ecosystem", "pypi"))
             .values(embedding=vector(*numbers), embedded_from="test")
         )

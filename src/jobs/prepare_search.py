@@ -38,7 +38,7 @@ def prepare_all(engine, waiting, model_loader):
     for number, (row, built) in enumerate(waiting, start=1):
         worked, note = prepare_one(engine, search_model, row, built)
         tally["prepared" if worked else "failed"] += 1
-        print(f"[{number:>{len(str(len(waiting)))}}/{len(waiting)}] {row.name:<28} {note}", flush=True)
+        print(f"[{number:>{len(str(len(waiting)))}}/{len(waiting)}] {row.ecosystem:<4} {row.name:<28} {note}", flush=True)
     return tally
 
 
