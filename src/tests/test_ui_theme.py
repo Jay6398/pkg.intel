@@ -75,3 +75,7 @@ def test_no_colour_is_written_outside_the_variable_blocks():
     for path in (config.ROOT_DIR / "src" / "ui").glob("*.py"):
         rest += path.read_text(encoding="utf-8")
     assert re.findall(r"#[0-9A-Fa-f]{3,8}\b|rgba?\(", rest) == []
+
+
+def test_the_tab_icon_exists():
+    assert theme.FAVICON.read_bytes().startswith(b"\x89PNG")
